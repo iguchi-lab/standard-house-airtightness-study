@@ -12,6 +12,18 @@ vtsimNXで標準住宅の5方式を比較しました。各方式は断熱等級
 
 各ZIPは展開してHTMLをブラウザで開きます。①の[主要8室の週間箱ひげ図](reports/weekly_room_boxplots.zip?raw=true)は別ZIPです。
 
+## 年間負荷・消費電力量の等高線図
+
+横軸・縦軸はC値とUA値です。元の画像は各方式の資料にも残しています。
+
+| 方式 | 暖房・冷房・暖冷房合計負荷 | 空調消費電力量 |
+| --- | --- | --- |
+| ① 全館空調・基礎断熱 | [負荷の等高線図](reports/annual_load_contours_grid.png) | [消費電力量の等高線図](reports/electricity_contours.png) |
+| ② 個別空調・床断熱 | [負荷の等高線図](individual-ac/annual_load_contours.png) | [消費電力量の等高線図](individual-ac/annual_electricity_contours.png) |
+| ③ 個別空調・基礎断熱 | [負荷の等高線図](individual-ac-foundation/annual_load_contours.png) | [消費電力量の等高線図](individual-ac-foundation/annual_electricity_contours.png) |
+| ④ 個別空調・基礎断熱・全熱交換換気 | 未掲載 | 未掲載 |
+| ⑤ 全館空調・基礎断熱・全熱交換換気 | 未掲載 | 未掲載 |
+
 ## 5方式を横並びで比較
 
 [全120条件の年間CSV（共通形式）](comparison/annual_results.csv)では、断熱等級・C値ごとに①〜⑤を並べています。暖房顕熱、冷房顕熱・潜熱、暖冷房合計負荷と空調消費電力量を同じ列で比較できます。
