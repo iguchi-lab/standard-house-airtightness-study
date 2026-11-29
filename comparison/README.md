@@ -2,6 +2,8 @@
 
 [5方式一覧](../README.md) · [全120条件の年間CSV](annual_results.csv)
 
+[②の等級4〜7を基準にした①・⑤の等高線図](baseline-02/README.md)も参照できます。
+
 ## 5方式の等高線図
 
 [暖房顕熱負荷](contours/heating.png)・[冷房負荷](contours/cooling.png)・[暖冷房合計負荷](contours/total.png)・[空調消費電力量](contours/electricity.png)

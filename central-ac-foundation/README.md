@@ -4,6 +4,8 @@
 
 [5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [主要8室の週間JSON](../data/extreme-weeks/)
 
+[②の等級4〜7を重ねた①・⑤の等高線図](../comparison/baseline-02/README.md)
+
 ## レポートの閲覧
 
 [年間・週間グラフをダウンロード（ZIP）](https://github.com/iguchi-lab/standard-house-airtightness-study/raw/refs/heads/main/reports/standard_house_reports.zip)

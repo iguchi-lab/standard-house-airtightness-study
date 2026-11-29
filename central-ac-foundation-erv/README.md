@@ -21,6 +21,8 @@
 
 ![暖房・冷房・暖冷房合計負荷の等高線図](annual_load_contours.png)
 
+[②の等級4〜7を重ねた①・⑤の等高線図](../comparison/baseline-02/README.md)
+
 ## 比較・検証と週間資料
 
 - [③と⑤の年間比較CSV](../comparison/annual_05_vs_03.csv)

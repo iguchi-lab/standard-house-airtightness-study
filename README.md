@@ -3,6 +3,7 @@
 vtsimNXで、空調・断熱・換気の組み合わせ5方式を比較しました。各方式は断熱等級4〜7 × 公称C値6水準の24条件、全体で120条件です。
 
 - **年間性能を比べる** — [5方式の等高線図・代表条件の比較表](comparison/README.md)
+- **②を基準に全館空調を評価する** — [②の等級4〜7を重ねた①・⑤の等高線図](comparison/baseline-02/README.md)
 - **表計算で確認する** — [全120条件の年間集計CSV](comparison/annual_results.csv)・[④と③の比較CSV](comparison/annual_04_vs_03.csv)・[⑤と③の比較CSV](comparison/annual_05_vs_03.csv)
 - **各室の温湿度を見る** — 下の「閲覧用ZIP」から、各方式の最寒週・最暑週の結果を開けます。
 
