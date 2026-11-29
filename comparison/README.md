@@ -2,7 +2,7 @@
 
 [5方式一覧](../README.md) · [全120条件の年間CSV](annual_results.csv)
 
-[②の等級4〜7を基準にした①・⑤の等高線図](baseline-02/README.md)も参照できます。
+②を基準とした①・⑤の比較は、[C値6水準の比較帯](baseline-02/bands/README.md)と[C＝0.59の比較線](baseline-02/README.md)を参照してください。
 
 ## 5方式の等高線図
 
