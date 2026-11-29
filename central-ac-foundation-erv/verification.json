@@ -1,0 +1,258 @@
+{
+  "temperature_max_abs_diff": 2.6702880859375e-05,
+  "relative_humidity_max_abs_diff": 9.563158922887283e-05,
+  "absolute_humidity_max_abs_diff": 1.7695128917694092e-05,
+  "heat_kwh_abs_diff": 9.353637707931739e-06,
+  "hours": 120,
+  "published_annual_reference_commit": "4cce6cc4bdc8bc98f795f48588d5b2e0f5be5473",
+  "published_annual_reference_file": "individual-ac-foundation/annual_summary.csv",
+  "model_source_commit": "4e957e94f0c13f000b986178b49dee4d200942c8",
+  "weather_sha256": "de98ac5d090e2f42ef004e8effbe70cc13ba9f29985a356bd4927252abfa4af6",
+  "wind_sha256": "96e29e25061b390874c9ddb52ab869118b3b5aa0f79c32539bba8ee764451ad3",
+  "sample_flows": {
+    "flow_max_abs_error_m3h": 2.421438694000244e-07,
+    "floor1_supply_m3h": [
+      79.99999858438969,
+      79.99999858438969
+    ],
+    "floor1_exhaust_m3h": [
+      79.99999858438969,
+      79.99999858438969
+    ],
+    "floor2_supply_m3h": [
+      80.00000193715096,
+      80.00000193715096
+    ],
+    "floor2_exhaust_m3h": [
+      80.00000193715096,
+      80.00000193715096
+    ],
+    "recovery_sensible_positive_kwh": 67.59764630889893,
+    "recovery_sensible_negative_kwh": 0.0,
+    "recovery_latent_positive_kwh": 8.400364905960858,
+    "recovery_latent_negative_kwh": -2.767481134951115
+  },
+  "completed_conditions": 24,
+  "execution_notes": [
+    {
+      "grade": 4,
+      "C": 0.3,
+      "restart": {
+        "start_solver_step": 5910,
+        "first_used_solver_step": 6750,
+        "overlap_hours": 840,
+        "tail_overlap_test_hours": 96,
+        "tail_overlap_errors": {
+          "t": {
+            "max": 0.075439453125,
+            "rmse": 0.02806558448191076
+          },
+          "x": {
+            "max": 8.210726082324982e-05,
+            "rmse": 2.9060862308489068e-05
+          },
+          "qs": {
+            "max": 81.42529296875,
+            "rmse": 22.175574964956382
+          },
+          "ql": {
+            "max": 36.90771484375,
+            "rmse": 8.476813275222494
+          },
+          "p": {
+            "max": 33.0360107421875,
+            "rmse": 8.62100267834363
+          }
+        },
+        "thresholds": {
+          "t_max_K": 0.15,
+          "x_max_kgkg": 0.0001,
+          "power_rmse_W": 10,
+          "load_rmse_W": 35
+        }
+      },
+      "flow_relaxed_steps": {},
+      "max_aircon_control": null
+    },
+    {
+      "grade": 4,
+      "C": 1.19,
+      "restart": {
+        "start_solver_step": 6410,
+        "first_used_solver_step": 7250,
+        "overlap_hours": 840,
+        "tail_overlap_test_hours": 96,
+        "tail_overlap_errors": {
+          "t": {
+            "max": 0.14328384399414062,
+            "rmse": 0.08454468873353312
+          },
+          "x": {
+            "max": 4.325993359088898e-06,
+            "rmse": 1.2045269614699135e-06
+          },
+          "qs": {
+            "max": 0.0,
+            "rmse": 0.0
+          },
+          "ql": {
+            "max": 0.0,
+            "rmse": 0.0
+          },
+          "p": {
+            "max": 0.0,
+            "rmse": 0.0
+          }
+        },
+        "thresholds": {
+          "t_max_K": 0.15,
+          "x_max_kgkg": 0.0001,
+          "power_rmse_W": 10,
+          "load_rmse_W": 35
+        }
+      },
+      "flow_relaxed_steps": {},
+      "max_aircon_control": null
+    },
+    {
+      "grade": 5,
+      "C": 4.74,
+      "restart": {
+        "start_solver_step": 7642,
+        "first_used_solver_step": 8650,
+        "overlap_hours": 1008,
+        "tail_overlap_test_hours": 96,
+        "tail_overlap_errors": {
+          "t": {
+            "max": 0.04312324523925781,
+            "rmse": 0.01737621152282858
+          },
+          "x": {
+            "max": 2.923421561717987e-06,
+            "rmse": 7.637972493968345e-07
+          },
+          "qs": {
+            "max": 49.654052734375,
+            "rmse": 12.054318762884193
+          },
+          "ql": {
+            "max": 0.0,
+            "rmse": 0.0
+          },
+          "p": {
+            "max": 6.58819580078125,
+            "rmse": 1.9028332359456004
+          }
+        },
+        "thresholds": {
+          "t_max_K": 0.15,
+          "x_max_kgkg": 0.0001,
+          "power_rmse_W": 10,
+          "load_rmse_W": 35
+        }
+      },
+      "flow_relaxed_steps": {},
+      "max_aircon_control": null
+    },
+    {
+      "grade": 6,
+      "C": 4.74,
+      "restart": null,
+      "flow_relaxed_steps": {
+        "2026-03-29 07:00:00": 0.02
+      },
+      "max_aircon_control": 160.0
+    },
+    {
+      "grade": 7,
+      "C": 0.3,
+      "restart": {
+        "start_solver_step": 5430,
+        "first_used_solver_step": 6750,
+        "overlap_hours": 1320,
+        "tail_overlap_test_hours": 96,
+        "tail_overlap_errors": {
+          "t": {
+            "max": 0.011058807373046875,
+            "rmse": 0.0042843046469154935
+          },
+          "x": {
+            "max": 1.345016062259674e-05,
+            "rmse": 4.810816608404825e-06
+          },
+          "qs": {
+            "max": 11.9332275390625,
+            "rmse": 3.0499802713131627
+          },
+          "ql": {
+            "max": 3.353759765625,
+            "rmse": 0.8551508110607421
+          },
+          "p": {
+            "max": 4.66546630859375,
+            "rmse": 1.1711018825279254
+          }
+        },
+        "thresholds": {
+          "t_max_K": 0.15,
+          "x_max_kgkg": 0.0001,
+          "power_rmse_W": 10,
+          "load_rmse_W": 35
+        }
+      },
+      "flow_relaxed_steps": {},
+      "max_aircon_control": null
+    },
+    {
+      "grade": 7,
+      "C": 4.74,
+      "restart": {
+        "start_solver_step": 5600,
+        "first_used_solver_step": 7250,
+        "overlap_hours": 1650,
+        "tail_overlap_test_hours": 96,
+        "tail_overlap_errors": {
+          "t": {
+            "max": 0.005523681640625,
+            "rmse": 0.003648606833419024
+          },
+          "x": {
+            "max": 1.7881393432617188e-07,
+            "rmse": 4.1116484856304693e-08
+          },
+          "qs": {
+            "max": 0.0,
+            "rmse": 0.0
+          },
+          "ql": {
+            "max": 0.0,
+            "rmse": 0.0
+          },
+          "p": {
+            "max": 0.0,
+            "rmse": 0.0
+          }
+        },
+        "thresholds": {
+          "t_max_K": 0.15,
+          "x_max_kgkg": 0.0001,
+          "power_rmse_W": 10,
+          "load_rmse_W": 35
+        }
+      },
+      "flow_relaxed_steps": {
+        "2026-01-24 12:00:00": 0.02,
+        "2026-04-16 07:00:00": 0.02,
+        "2026-12-10 08:00:00": 0.02
+      },
+      "max_aircon_control": null
+    }
+  ],
+  "model_assumption": {
+    "fixed_supply_and_exhaust_each_floor_m3_h": 80,
+    "eta_t": 0.75,
+    "eta_x": 0.65,
+    "heat_recovery_bypass": false,
+    "ventilation_fan_power_included": false
+  }
+}
