@@ -1,6 +1,12 @@
 # 標準住宅の断熱・気密性能と空調・換気方式の比較
 
-vtsimNXで標準住宅の5方式を比較しました。各方式は断熱等級4〜7 × 公称C値6水準の年間24条件、全体で120条件です。
+vtsimNXで、空調・断熱・換気の組み合わせ5方式を比較しました。各方式は断熱等級4〜7 × 公称C値6水準の24条件、全体で120条件です。
+
+- **年間性能を比べる** — [5方式の等高線図・代表条件の比較表](comparison/README.md)
+- **表計算で確認する** — [全120条件の年間集計CSV](comparison/annual_results.csv)・[④と③の比較CSV](comparison/annual_04_vs_03.csv)・[⑤と③の比較CSV](comparison/annual_05_vs_03.csv)
+- **各室の温湿度を見る** — 下の「閲覧用ZIP」から、各方式の最寒週・最暑週の結果を開けます。
+
+## ①〜⑤の計算条件・資料
 
 | 方式 | 空調 | 断熱 | 換気の熱回収 | 年間計算 | 条件・資料 | 年間集計 | 年間・週間の閲覧 |
 | --- | --- | --- | --- | ---: | --- | --- | --- |
@@ -14,21 +20,17 @@ vtsimNXで標準住宅の5方式を比較しました。各方式は断熱等級
 
 ## 年間負荷・消費電力量の等高線図
 
-横軸・縦軸はC値とUA値です。元の画像は各方式の資料にも残しています。
+方式間を比べるときは、C値・UA値の軸と指標ごとの色尺度をそろえた図を使ってください。[暖房顕熱負荷](comparison/contours/heating.png)・[冷房負荷](comparison/contours/cooling.png)・[暖冷房合計負荷](comparison/contours/total.png)・[空調消費電力量](comparison/contours/electricity.png)
+
+各方式の詳細図も、下表から直接開けます。①〜③は従来の図で、④・⑤は今回追加した図です。詳細図の色尺度は方式・指標ごとに異なります。
 
 | 方式 | 暖房・冷房・暖冷房合計負荷 | 空調消費電力量 |
 | --- | --- | --- |
-| ① 全館空調・基礎断熱 | [負荷の等高線図](reports/annual_load_contours_grid.png) | [消費電力量の等高線図](reports/electricity_contours.png) |
-| ② 個別空調・床断熱 | [負荷の等高線図](individual-ac/annual_load_contours.png) | [消費電力量の等高線図](individual-ac/annual_electricity_contours.png) |
-| ③ 個別空調・基礎断熱 | [負荷の等高線図](individual-ac-foundation/annual_load_contours.png) | [消費電力量の等高線図](individual-ac-foundation/annual_electricity_contours.png) |
-| ④ 個別空調・基礎断熱・全熱交換換気 | 未掲載 | 未掲載 |
-| ⑤ 全館空調・基礎断熱・全熱交換換気 | 未掲載 | 未掲載 |
-
-## 5方式を横並びで比較
-
-[全120条件の年間CSV（共通形式）](comparison/annual_results.csv)では、断熱等級・C値ごとに①〜⑤を並べています。暖房顕熱、冷房顕熱・潜熱、暖冷房合計負荷と空調消費電力量を同じ列で比較できます。
-
-[代表条件の比較表と指標の定義](comparison/README.md) · [④と③の年間比較CSV](comparison/annual_04_vs_03.csv) · [⑤と③の年間比較CSV](comparison/annual_05_vs_03.csv)
+| ① 全館・基礎・熱回収なし | [負荷](reports/annual_load_contours_grid.png) | [電力量](reports/electricity_contours.png) |
+| ② 個別・床・熱回収なし | [負荷](individual-ac/annual_load_contours.png) | [電力量](individual-ac/annual_electricity_contours.png) |
+| ③ 個別・基礎・熱回収なし | [負荷](individual-ac-foundation/annual_load_contours.png) | [電力量](individual-ac-foundation/annual_electricity_contours.png) |
+| ④ 個別・基礎・全熱交換 | [負荷](individual-ac-foundation-erv/annual_load_contours.png) | [電力量](individual-ac-foundation-erv/annual_electricity_contours.png) |
+| ⑤ 全館・基礎・全熱交換 | [負荷](central-ac-foundation-erv/annual_load_contours.png) | [電力量](central-ac-foundation-erv/annual_electricity_contours.png) |
 
 ## 共通条件と比較上の注意
 

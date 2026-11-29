@@ -2,6 +2,8 @@
 
 [5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [年間・週間の閲覧用ZIP](foundation_erv_results.zip?raw=true)
 
+## 計算条件
+
 断熱等級4〜7と公称C値6水準の全24条件で、年間8,760時間を集計しています。
 
 - 基礎断熱のUA値は等級4から順に 0.89 / 0.65 / 0.50 / 0.39 W/(m²·K)。
@@ -10,6 +12,16 @@
 - 最寒週は2月19〜25日、最暑週は7月27日〜8月2日（各168時間）。
 
 ③の個別空調・基礎断熱モデルに全熱交換換気を適用。各階で給排気量を釣り合わせ、還気の温湿度は排気風量で加重平均。局所スケジュール排気は熱回収の対象外です。
+
+## 年間負荷・消費電力量の等高線図
+
+[暖房・冷房・暖冷房合計負荷](annual_load_contours.png)・[空調消費電力量](annual_electricity_contours.png)・[①〜⑤を同じ色尺度で比較](../comparison/README.md)
+
+詳細図の色尺度は、各指標の変化が読み取れるよう個別に設定しています。方式間の比較には共通色尺度の図を使用してください。
+
+![暖房・冷房・暖冷房合計負荷の等高線図](annual_load_contours.png)
+
+## 比較・検証と週間資料
 
 - [③と④の年間比較CSV](../comparison/annual_04_vs_03.csv)
 - [モデル条件](model_provenance.json)・[予備検証](pilot_verification.json)・[年間計算の完了記録](run_status.json)
