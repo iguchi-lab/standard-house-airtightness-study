@@ -40,6 +40,6 @@ ZIPを展開してHTMLを開きます。⑤のZIPの比較相手は③です。�
 
 ## 参考資料と再検証用データ
 
-[②P・③Pの圧力連動型第3種換気](pressure-driven-individual/README.md)は、固定風量版とは別の追加検討です。代表条件の風量収支を予備確認しており、上の年間結果は更新していません。
+[②P・③Pの圧力連動型第3種換気](pressure-driven-individual/README.md)は、固定風量版とは別の追加検討です。代表条件（等級6・C＝0.59）の[年間連成計算結果](pressure-driven-individual/annual/README.md)を掲載しました。上の固定風量版の年間結果は更新していません。
 
 [①〜⑤の全計算ケース一覧](comparison/README.md)に、全120条件の年間CSV、方式別ZIP、5方式の等高線図、以前の比較資料をまとめています。

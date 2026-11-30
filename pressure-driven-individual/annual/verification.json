@@ -1,0 +1,34 @@
+{
+  "02P": {
+    "hours_evaluated": 8760,
+    "warmup_hours": 408,
+    "cli_status": "ok",
+    "input_sha256": "71a6a7ce914f9ca87ca4965c0e02db3a568cadd9ae79df5839a80e65e67a50e3",
+    "device_keys": [
+      "LDエアコン",
+      "寝室エアコン",
+      "子供室1エアコン",
+      "子供室2エアコン"
+    ],
+    "solve_timesteps": 9168,
+    "pressure_fallback_count": 4,
+    "max_aircon_outer_iterations": 4,
+    "max_external_flow_imbalance_m3_h": 0.0010262887371936813
+  },
+  "03P": {
+    "hours_evaluated": 8760,
+    "warmup_hours": 408,
+    "cli_status": "ok",
+    "input_sha256": "c249910afd408eed198270d00299107d0bd5fd9118aa7d4d55f2b644a2ecb162",
+    "device_keys": [
+      "LDエアコン",
+      "寝室エアコン",
+      "子供室1エアコン",
+      "子供室2エアコン"
+    ],
+    "solve_timesteps": 9168,
+    "pressure_fallback_count": 6,
+    "max_aircon_outer_iterations": 4,
+    "max_external_flow_imbalance_m3_h": 0.0011215706763323396
+  }
+}
