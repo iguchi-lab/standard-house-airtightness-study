@@ -1,41 +1,43 @@
-# 標準住宅の断熱・気密性能と空調・換気方式の比較
+# 全館空調に必要な断熱・気密性能の検討
 
-vtsimNXで、空調・断熱・換気の組み合わせ5方式を比較しました。各方式は断熱等級4〜7 × 公称C値6水準の24条件、全体で120条件です。
+vtsimNXの標準住宅を用い、**全熱交換換気を併用する全館空調⑤**を、**個別空調・床断熱②**と比較します。全熱交換換気を用いない全館空調①は、主分析の対象外です。
 
-- **年間性能を比べる** — [5方式の等高線図・代表条件の比較表](comparison/README.md)
-- **②を基準に全館空調を評価する** — [C値6水準の比較帯](comparison/baseline-02/bands/README.md)・[C＝0.59の比較線](comparison/baseline-02/README.md)
-- **表計算で確認する** — [全120条件の年間集計CSV](comparison/annual_results.csv)・[④と③の比較CSV](comparison/annual_04_vs_03.csv)・[⑤と③の比較CSV](comparison/annual_05_vs_03.csv)
-- **各室の温湿度を見る** — 下の「閲覧用ZIP」から、各方式の最寒週・最暑週の結果を開けます。
+## 主な結果
 
-## ①〜⑤の計算条件・資料
+②と⑤をともに C＝0.59 cm²/m²で比較すると、②の年間暖冷房合計負荷以下となる⑤のUA値の上限は次のとおりです。UA値は⑤の計算点間の補間値です。
 
-| 方式 | 空調 | 断熱 | 換気の熱回収 | 年間計算 | 条件・資料 | 年間集計 | 年間・週間の閲覧 |
-| --- | --- | --- | --- | ---: | --- | --- | --- |
-| ① | 全館 | 基礎 | なし | 24/24 | [条件・資料](central-ac-foundation/README.md) | [年間CSV](central-ac-foundation/annual_results.csv) | [閲覧用ZIP](reports/standard_house_reports.zip?raw=true) |
-| ② | 個別 | 床 | なし | 24/24 | [条件・資料](individual-ac/README.md) | [年間CSV](individual-ac/annual_results.csv) | [閲覧用ZIP](individual-ac/individual_ac_reports.zip?raw=true) |
-| ③ | 個別 | 基礎 | なし | 24/24 | [条件・資料](individual-ac-foundation/README.md) | [年間CSV](individual-ac-foundation/annual_results.csv) | [閲覧用ZIP](individual-ac-foundation/individual_ac_foundation_reports.zip?raw=true) |
-| ④ | 個別 | 基礎 | 全熱交換 | 24/24 | [条件・資料](individual-ac-foundation-erv/README.md) | [年間CSV](individual-ac-foundation-erv/annual_results.csv) | [閲覧用ZIP](individual-ac-foundation-erv/foundation_erv_results.zip?raw=true) |
-| ⑤ | 全館 | 基礎 | 全熱交換 | 24/24 | [条件・資料](central-ac-foundation-erv/README.md) | [年間CSV](central-ac-foundation-erv/annual_results.csv) | [閲覧用ZIP](central-ac-foundation-erv/central_erv_vs_individual_results.zip?raw=true) |
+| 比較基準の② | ⑤のUA値の上限 [W/(m²·K)] |
+| --- | ---: |
+| 等級4 | 0.502 |
+| 等級5 | 0.419 |
+| 等級6 | 計算範囲内に該当なし |
 
-各ZIPは展開してHTMLをブラウザで開きます。①の[主要8室の週間箱ひげ図](reports/weekly_room_boxplots.zip?raw=true)は別ZIPです。
+②の等級6は、②のC値が0.59の場合、⑤のC値を6水準すべて動かしても該当しません。一方、②のC値を2.37、4.74とした場合は、⑤にも同じ負荷になる条件があります。年間負荷の評価と、最寒週における最低室温・室間温度差の評価は分けて扱います。
+
+## ②と⑤の計算条件と結果
+
+| 方式 | 条件と結果 | 年間集計 | 最寒週・最暑週 |
+| --- | --- | --- | --- |
+| ② 個別空調4台・床断熱・熱回収なし | [方式別資料](individual-ac/README.md) | [年間CSV](individual-ac/annual_results.csv) | [閲覧用ZIP](individual-ac/individual_ac_reports.zip?raw=true) |
+| ⑤ 全館空調・基礎断熱・全熱交換換気 | [方式別資料](central-ac-foundation-erv/README.md) | [年間CSV](central-ac-foundation-erv/annual_results.csv) | [閲覧用ZIP](central-ac-foundation-erv/central_erv_vs_individual_results.zip?raw=true) |
+
+ZIPを展開してHTMLを開きます。⑤のZIPの比較相手は③です。②との比較には本ページと上表の年間CSVを参照してください。
 
 ## 年間負荷・消費電力量の等高線図
 
-方式間を比べるときは、C値・UA値の軸と指標ごとの色尺度をそろえた図を使ってください。[暖房顕熱負荷](comparison/contours/heating.png)・[冷房負荷](comparison/contours/cooling.png)・[暖冷房合計負荷](comparison/contours/total.png)・[空調消費電力量](comparison/contours/electricity.png)
-
-各方式の詳細図も、下表から直接開けます。負荷・電力量の数値軸は0を起点とし、等高線図の色尺度も指標ごとに0からの共通尺度を使います。C値・UA値の軸は実際の計算範囲に合わせています。
-
-| 方式 | 暖房・冷房・暖冷房合計負荷 | 空調消費電力量 |
+| 指標 | ② 個別空調 | ⑤ 全館空調＋全熱交換 |
 | --- | --- | --- |
-| ① 全館・基礎・熱回収なし | [負荷](reports/annual_load_contours_grid.png) | [電力量](reports/electricity_contours.png) |
-| ② 個別・床・熱回収なし | [負荷](individual-ac/annual_load_contours.png) | [電力量](individual-ac/annual_electricity_contours.png) |
-| ③ 個別・基礎・熱回収なし | [負荷](individual-ac-foundation/annual_load_contours.png) | [電力量](individual-ac-foundation/annual_electricity_contours.png) |
-| ④ 個別・基礎・全熱交換 | [負荷](individual-ac-foundation-erv/annual_load_contours.png) | [電力量](individual-ac-foundation-erv/annual_electricity_contours.png) |
-| ⑤ 全館・基礎・全熱交換 | [負荷](central-ac-foundation-erv/annual_load_contours.png) | [電力量](central-ac-foundation-erv/annual_electricity_contours.png) |
+| 暖房・冷房・暖冷房合計負荷 | [等高線図](individual-ac/annual_load_contours.png) | [等高線図](central-ac-foundation-erv/annual_load_contours.png) |
+| 空調消費電力量 | [等高線図](individual-ac/annual_electricity_contours.png) | [等高線図](central-ac-foundation-erv/annual_electricity_contours.png) |
 
-## 共通条件と比較上の注意
+負荷・電力量の数値軸と等高線図の色尺度は0始まりです。等高線図の横軸はC値、縦軸はUA値です。
 
-- 公称C値は 0.00 / 0.30 / 0.59 / 1.19 / 2.37 / 4.74 cm²/m²。年間評価時間は各8,760時間、最寒週（2月19〜25日）・最暑週（7月27日〜8月2日）は各168時間です。
-- 等級4〜7のUA値は、基礎断熱（①③④⑤）が 0.89 / 0.65 / 0.50 / 0.39 W/(m²·K)、床断熱（②）が 0.89 / 0.62 / 0.46 / 0.34 W/(m²·K)。②と基礎断熱方式を同じ等級で比較しても、等級5〜7ではUA値が異なります。
-- ④⑤の全熱交換換気は全館の給気・排気をそれぞれ160 m³/h、温度交換効率75%、湿度交換効率65%としました。換気ファン電力量は比較に算入していません。
-- ③対⑤では、個別／全館空調と熱回収なし／全熱交換換気が同時に変わります。この差はシステム全体の差であり、熱回収単独の効果ではありません。
+## 比較条件と注意点
+
+- ②・⑤は各24条件で、断熱等級4〜7と公称C値6水準（0.00、0.30、0.59、1.19、2.37、4.74 cm²/m²）を組み合わせ、各8,760時間を計算しました。同じ等級でも、床断熱②と基礎断熱⑤ではUA値が異なる場合があります。
+- ⑤は全館の給気・排気を各160 m³/h、温度交換効率75%、湿度交換効率65%としました。
+- ②と⑤は機器の定格COP、空調範囲、運転条件が異なります。消費電力量はこれらを含むシステム全体の比較であり、換気ファン電力量は含めていません。
+
+## 参考資料と再検証用データ
+
+[①〜⑤の全計算ケース一覧](comparison/README.md)に、全120条件の年間CSV、方式別ZIP、5方式の等高線図、以前の比較資料をまとめています。

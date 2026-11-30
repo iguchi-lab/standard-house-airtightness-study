@@ -1,8 +1,10 @@
-# ①〜⑤の年間比較
+# 参考資料 ①〜⑤の全計算ケースと年間比較
 
-[5方式一覧](../README.md) · [全120条件の年間CSV](annual_results.csv)
+[研究トップ（②と⑤の主分析）](../README.md) · [全120条件の年間CSV](annual_results.csv)
 
-②を基準とした①・⑤の比較は、[C値6水準の比較帯](baseline-02/bands/README.md)と[C＝0.59の比較線](baseline-02/README.md)を参照してください。
+このページは5方式の計算記録と再検証用の資料一覧です。現在の主分析は②の個別空調と⑤の全館空調（全熱交換換気あり）の比較に限定しています。①の全館空調（熱回収なし）および③・④は、計算済みの参考ケースです。
+
+以前の①・⑤を併記した図も検証用に残しています。[②のC値6水準を使った比較帯](baseline-02/bands/README.md)・[②をC＝0.59に固定した比較線](baseline-02/README.md)
 
 ## 5方式の等高線図
 
@@ -38,6 +40,30 @@
 | 全熱交換を共通条件とした空調方式の差 | ⑤と④ | 基礎断熱、全熱交換の設定風量と効率は共通。空調・室間通気モデルは異なる。 |
 | 個別空調で床断熱と基礎断熱を比較 | ②と③ | 同じ等級でもUA値が異なる場合がある。 |
 
-最寒週・最暑週の室別温湿度は[各方式の閲覧用ZIP](../README.md)を参照してください。
+最寒週・最暑週の室別温湿度とデータは、下表の各方式の閲覧用ZIPを参照してください。
+
+## ①〜⑤の計算条件と資料一覧
+
+| 方式 | 空調 | 断熱 | 換気の熱回収 | 年間計算 | 条件・資料 | 年間集計 | 年間・週間の閲覧 |
+| --- | --- | --- | --- | ---: | --- | --- | --- |
+| ① | 全館 | 基礎 | なし | 24/24 | [条件・資料](../central-ac-foundation/README.md) | [年間CSV](../central-ac-foundation/annual_results.csv) | [閲覧用ZIP](../reports/standard_house_reports.zip?raw=true) |
+| ② | 個別 | 床 | なし | 24/24 | [条件・資料](../individual-ac/README.md) | [年間CSV](../individual-ac/annual_results.csv) | [閲覧用ZIP](../individual-ac/individual_ac_reports.zip?raw=true) |
+| ③ | 個別 | 基礎 | なし | 24/24 | [条件・資料](../individual-ac-foundation/README.md) | [年間CSV](../individual-ac-foundation/annual_results.csv) | [閲覧用ZIP](../individual-ac-foundation/individual_ac_foundation_reports.zip?raw=true) |
+| ④ | 個別 | 基礎 | 全熱交換 | 24/24 | [条件・資料](../individual-ac-foundation-erv/README.md) | [年間CSV](../individual-ac-foundation-erv/annual_results.csv) | [閲覧用ZIP](../individual-ac-foundation-erv/foundation_erv_results.zip?raw=true) |
+| ⑤ | 全館 | 基礎 | 全熱交換 | 24/24 | [条件・資料](../central-ac-foundation-erv/README.md) | [年間CSV](../central-ac-foundation-erv/annual_results.csv) | [閲覧用ZIP](../central-ac-foundation-erv/central_erv_vs_individual_results.zip?raw=true) |
+
+各ZIPは展開してHTMLをブラウザで開きます。①の[主要8室の週間箱ひげ図](../reports/weekly_room_boxplots.zip?raw=true)は別ZIPです。
+
+### 各方式の年間等高線図と共通尺度
+
+各方式の詳細図も、下表から直接開けます。負荷・電力量の数値軸は0を起点とし、等高線図の色尺度も指標ごとに0からの共通尺度を使います。C値・UA値の軸は実際の計算範囲に合わせています。
+
+| 方式 | 暖房・冷房・暖冷房合計負荷 | 空調消費電力量 |
+| --- | --- | --- |
+| ① 全館・基礎・熱回収なし | [負荷](../reports/annual_load_contours_grid.png) | [電力量](../reports/electricity_contours.png) |
+| ② 個別・床・熱回収なし | [負荷](../individual-ac/annual_load_contours.png) | [電力量](../individual-ac/annual_electricity_contours.png) |
+| ③ 個別・基礎・熱回収なし | [負荷](../individual-ac-foundation/annual_load_contours.png) | [電力量](../individual-ac-foundation/annual_electricity_contours.png) |
+| ④ 個別・基礎・全熱交換 | [負荷](../individual-ac-foundation-erv/annual_load_contours.png) | [電力量](../individual-ac-foundation-erv/annual_electricity_contours.png) |
+| ⑤ 全館・基礎・全熱交換 | [負荷](../central-ac-foundation-erv/annual_load_contours.png) | [電力量](../central-ac-foundation-erv/annual_electricity_contours.png) |
 
 [作図コード](../scripts/plot_annual_contours.py)は[年間集計CSV](annual_results.csv)から図を生成します。追加のシミュレーションは行っていません。

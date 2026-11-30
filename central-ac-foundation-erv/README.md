@@ -1,6 +1,6 @@
 # ⑤ 全館空調・基礎断熱・全熱交換換気
 
-[5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [年間・週間の閲覧用ZIP](central_erv_vs_individual_results.zip?raw=true)
+[研究トップ](../README.md) · [全計算ケース一覧](../comparison/README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [年間・週間の閲覧用ZIP](central_erv_vs_individual_results.zip?raw=true)
 
 ## 計算条件
 
@@ -21,7 +21,7 @@
 
 ![暖房・冷房・暖冷房合計負荷の等高線図](annual_load_contours.png)
 
-[②の等級4〜7を重ねた①・⑤の等高線図](../comparison/baseline-02/README.md)
+[②の等級4〜7を重ねた①・⑤の等高線図（旧比較・参考）](../comparison/baseline-02/README.md)
 
 ## 比較・検証と週間資料
 

@@ -1,6 +1,8 @@
 # ④ 個別空調・基礎断熱・全熱交換換気
 
-[5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [年間・週間の閲覧用ZIP](foundation_erv_results.zip?raw=true)
+この方式は再検証用の参考ケースです。現在の主分析は②と⑤の比較です。
+
+[研究トップ](../README.md) · [全計算ケース一覧](../comparison/README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [年間・週間の閲覧用ZIP](foundation_erv_results.zip?raw=true)
 
 ## 計算条件
 

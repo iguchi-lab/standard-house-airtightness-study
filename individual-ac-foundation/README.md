@@ -1,6 +1,8 @@
 # ③ 個別空調・基礎断熱・熱回収なし
 
-[5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv)
+この方式は再検証用の参考ケースです。現在の主分析は②と⑤の比較です。
+
+[研究トップ](../README.md) · [全計算ケース一覧](../comparison/README.md) · [年間集計CSV（共通形式）](annual_results.csv)
 
 前回の[床断熱・個別空調24条件](../individual-ac/)と同じ標準住宅を、vtsimNX の `foundation4`～`foundation7` に切り替え、外皮隙間6倍率の24条件を年間計算した。
 

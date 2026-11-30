@@ -1,10 +1,12 @@
 # ① 全館空調・基礎断熱・熱回収なし
 
+この方式は再検証用の参考ケースです。現在の主分析は②と⑤の比較です。
+
 標準住宅について、断熱等級4～7と隙間倍率0、0.5、1、2、4、8を組み合わせた24条件を比較した年間計算と、最寒週・最暑週の時系列結果です。
 
-[5方式一覧](../README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [主要8室の週間JSON](../data/extreme-weeks/)
+[研究トップ](../README.md) · [全計算ケース一覧](../comparison/README.md) · [年間集計CSV（共通形式）](annual_results.csv) · [主要8室の週間JSON](../data/extreme-weeks/)
 
-[②の等級4〜7を重ねた①・⑤の等高線図](../comparison/baseline-02/README.md)
+[②の等級4〜7を重ねた①・⑤の等高線図（旧比較・参考）](../comparison/baseline-02/README.md)
 
 ## レポートの閲覧
 
