@@ -27,7 +27,13 @@ METRICS = {
     "total": ("暖冷房合計負荷", "暖冷房合計", 1000),
     "electricity": ("空調消費電力量", "暖冷房消費電力量", 500),
 }
-ERV_DIRS = {"④": "individual-ac-foundation-erv", "⑤": "central-ac-foundation-erv"}
+DETAIL_FILES = {
+    "①": ("reports", "annual_load_contours_grid", "electricity_contours"),
+    "②": ("individual-ac", "annual_load_contours", "annual_electricity_contours"),
+    "③": ("individual-ac-foundation", "annual_load_contours", "annual_electricity_contours"),
+    "④": ("individual-ac-foundation-erv", "annual_load_contours", "annual_electricity_contours"),
+    "⑤": ("central-ac-foundation-erv", "annual_load_contours", "annual_electricity_contours"),
+}
 INK = "#172b3a"
 MUTED = "#465c6e"
 
@@ -106,9 +112,11 @@ def main():
     dest = ROOT / "comparison/contours"
     dest.mkdir(exist_ok=True)
     captions = "● 計算点（各方式24点）   ／   計算点間は双線形補間、範囲外は外挿なし"
+    bounds = {}
     for metric, (title, _, step) in METRICS.items():
         max_val = max(z[metric].max() for ua, z in datasets.values())
         levels = np.arange(0, (np.ceil(max_val / step) + 1) * step, step)
+        bounds[metric] = levels
         print(f"{metric}: 0..{levels[-1]:g} by {step:g}")
         fig = plt.figure(figsize=(11.7, 6.9))
         grid = fig.add_gridspec(2, 3, left=.085, right=.969, top=.82, bottom=.15,
@@ -123,11 +131,11 @@ def main():
         colorbar(fig,cf,fig.add_axes([.79,.161,.023,.226]),levels)
         fig.text(.085,.059,captions,fontsize=10,color=MUTED)
         save(fig,dest/f"{metric}.png")
-    for case, directory in ERV_DIRS.items():
+    for case, (directory, load_name, power_name) in DETAIL_FILES.items():
         ua,data=datasets[case]
         for metrics,key,title in [
-            (("heating","cooling","total"),"annual_load_contours","年間暖冷房負荷"),
-            (("electricity",),"annual_electricity_contours","年間空調消費電力量"),
+            (("heating","cooling","total"),load_name,"年間暖冷房負荷"),
+            (("electricity",),power_name,"年間空調消費電力量"),
         ]:
             multiple = len(metrics) > 1
             fig = plt.figure(figsize=(11.65 if multiple else 6.2, 4.55))
@@ -135,13 +143,13 @@ def main():
             grid = fig.add_gridspec(1, len(metrics), left=left, right=.962 if multiple else .93,
                                    top=.755, bottom=.37, wspace=.40)
             fig.text(left,.914,f"{case} {title}",fontsize=19,weight="bold")
-            fig.text(left,.855,f"{CASES[case][0]} ／ {CASES[case][1]}  |  詳細用の色尺度",fontsize=10,color=MUTED)
+            fig.text(left,.855,f"{CASES[case][0]} ／ {CASES[case][1]}  |  指標ごとの共通色尺度",fontsize=10,color=MUTED)
             fig.text(left,.051,captions,fontsize=8.8,color=MUTED)
             for i,metric in enumerate(metrics):
                 ax=fig.add_subplot(grid[0,i])
                 z = data[metric]
-                detail_levels = ticker.MaxNLocator(nbins=7, steps=[1, 2, 2.5, 5, 10]).tick_values(z.min(), z.max())
-                assert detail_levels[0] <= z.min() and detail_levels[-1] >= z.max()
+                detail_levels = bounds[metric]
+                assert detail_levels[0] == 0 <= z.min() and detail_levels[-1] >= z.max()
                 cf=panel(ax,ua,z,detail_levels)
                 if multiple:
                     ax.set_title(METRICS[metric][0],fontsize=10,loc="left",pad=9)

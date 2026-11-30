@@ -17,7 +17,7 @@
 
 [暖房・冷房・暖冷房合計負荷](annual_load_contours.png)・[空調消費電力量](annual_electricity_contours.png)・[①〜⑤を同じ色尺度で比較](../comparison/README.md)
 
-詳細図の色尺度は、各指標の変化が読み取れるよう個別に設定しています。方式間の比較には共通色尺度の図を使用してください。
+等高線図の色尺度は0から始まり、指標ごとに全方式で共通です。
 
 ![暖房・冷房・暖冷房合計負荷の等高線図](annual_load_contours.png)
 

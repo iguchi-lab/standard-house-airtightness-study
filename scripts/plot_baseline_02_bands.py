@@ -110,6 +110,8 @@ def bars(metric,label,d,baseline):
     ax.set_ylim(5.52,-.52)
     ax.xaxis.set_major_formatter(StrMethodFormatter("{x:,.0f}"))
     ax.set_xlabel("kWh/年")
+    ax.set_xlim(left=0)
+    assert ax.get_xlim()[0] == 0
     ax.set_axisbelow(True)
     ax.grid(axis="x",color="#cbd4de",alpha=.7)
     for s in ("top","right","left"):

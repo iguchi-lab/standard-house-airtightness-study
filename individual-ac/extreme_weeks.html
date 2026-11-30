@@ -19,7 +19,7 @@ function render(){
   for(const [id,list,unit] of [["load",["heating","cooling_sensible","cooling_latent","cooling","total"],"kW"],
       ["power",["heating_electricity","cooling_electricity","electricity"],"kW"]]){
     Plotly.react(id,list.map(k=>({name:labels[k],x:d.time,y:d[k],mode:"lines"})),
-      {...layout,yaxis:{title:unit},xaxis:{nticks:8}}, {responsive:true});
+      {...layout,yaxis:{title:unit,range:[0,Math.max(0.1,...list.flatMap(k=>d[k]))*1.05]},xaxis:{nticks:8}}, {responsive:true});
   }
 }
 document.querySelectorAll("select").forEach(s=>s.addEventListener("change",render));render();
