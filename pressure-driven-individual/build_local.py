@@ -28,7 +28,9 @@ def main():
         d=args.out/case
         d.mkdir(parents=True,exist_ok=True)
         _normalize_simulation_index_inplace(raw)
-        validated,warnings=build_config_with_warnings(to_jsonable(raw),output_path=str(d/'input.json'))
+        validated,warnings=build_config_with_warnings(to_jsonable(raw))
+        with (d/'input.json').open('w',encoding='utf8') as f:
+            json.dump(validated,f,ensure_ascii=False,separators=(',',':'),allow_nan=False)
         modes={a['key']:to_jsonable(a['mode']) for a in raw['aircon']}
         with (d/'input.json').open('rb') as f:
             input_sha=file_digest(f,'sha256').hexdigest()

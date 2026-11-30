@@ -1,14 +1,19 @@
+from argparse import ArgumentParser
 from pathlib import Path
 import json,sys
 from hashlib import file_digest
 import numpy as np
 import pandas as pd
 
-root=Path(sys.argv[1] if len(sys.argv)>1 else 'coupled-runs')
-dest=Path(sys.argv[2] if len(sys.argv)>2 else 'vent-study/pressure-driven-individual/annual')
+ap=ArgumentParser(description='Aggregate complete vtsimNX annual runs and validate the output.')
+ap.add_argument('root',nargs='?',default='coupled-runs',type=Path)
+ap.add_argument('dest',nargs='?',default='annual',type=Path)
+ap.add_argument('--case',choices=['02P','03P'],action='append')
+args=ap.parse_args()
+root,dest=args.root,args.dest
 dest.mkdir(parents=True,exist_ok=True)
 annual=[]; flowstats=[]; roomstats=[]; statuses=[]; verification={}
-for case in ('02P','03P'):
+for case in args.case or ('02P','03P'):
  p=root/case
  out=json.loads((p/'output.json').read_text())
  if out['status']!='ok':
@@ -31,7 +36,7 @@ for case in ('02P','03P'):
   a=pd.DataFrame(d.reshape(-1,len(keys)),columns=keys).astype(float)
   assert len(a) in (8760,9168),len(a)
   return a.tail(8760).reset_index(drop=True)
- mode=pd.DataFrame(json.loads((p/'settings.json').read_text())['mode'])
+ settings=json.loads((p/'settings.json').read_text()); mode=pd.DataFrame(settings['mode'])
  keys=list(mode);assert len(keys)==4 and len(mode)==8760 and np.isin(mode,[0,1,2]).all().all()
  q=get('aircon_sensible_heat')[keys]
  lat=get('aircon_latent_heat')[keys]
@@ -65,7 +70,7 @@ for case in ('02P','03P'):
  vents=[k for k in q if vmap[k]['source'] in faces and vmap[k]['type']=='pressure_loss']
  gaps=[k for k in q if vmap[k]['source'] in faces and vmap[k]['type']=='gap']
  doors=[k for k in q if vmap[k]['type']=='gap' and vmap[k]['target'] in ('1階トイレ','2階トイレ') and vmap[k]['source'] not in faces]
- assert [len(x) for x in (fans,vents,gaps,doors)]==[2,7,228,24],[(k,vmap[k]) for k in fans+vents]
+ assert [len(x) for x in (fans,vents,gaps,doors)]==[2,7,228 if settings.get('gap_multiplier',1)>0 else 0,24],[(k,vmap[k]) for k in fans+vents]
  vv=pd.DataFrame({'time':time,'exhaust':q[fans].sum(axis=1)*3600})
  for k in ('1階トイレ','2階トイレ'):
   vv[k+'_exhaust']=q[[c for c in fans if vmap[c]['source']==k]].sum(axis=1)*3600
