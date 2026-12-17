@@ -133,3 +133,217 @@ for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週
                 ax.set_xlabel("週初日0時からの経過時間 [h]")
     axes[0, 0].legend(ncol=2, fontsize=9, loc="lower left")
     save(fig, week + ".png")
+
+# Additional views of the complete factorial design.
+
+annual = read("annual.csv")
+weeks = read("weeks.csv")
+assert len(annual) == 300 and len(weeks) == 7800
+cube = np.full((2, 5, 5, 6, 4), np.nan)
+for r in annual:
+    key = (systems.index(r["case"]), E.index(float(r["glass"])),
+           U.index(float(r["ua"])), C.index(float(r["c_value"])))
+    cube[key] = [float(r[k + "_kWh"]) for k in ("heat", "cool", "total", "aircon")]
+assert np.isfinite(cube).all()
+H, K, Q, P = np.moveaxis(cube, -1, 0)
+ua = [f"{u:.2f}" for u in U]
+glass = [f"G{i}" for i in range(1, 6)]
+palette = ["#1b6486", "#009887", "#8065a7", "#da8212", "#bb4141"]
+heat, cool = "#d65a38", "#277eac"
+ink = "#18334a"
+mpl.rcParams.update({"axes.labelcolor": ink, "text.color": ink, "axes.edgecolor": "#b7c7cf",
+                     "axes.titleweight": "bold", "axes.titlepad": 9, "legend.frameon": False,
+                     "xtick.color": ink, "ytick.color": ink, "font.size": 12})
+
+
+def panels(title, n=2, height=4.8, **kw):
+    fig, ax = plt.subplots(1, n, figsize=(12, height), layout="constrained", **kw)
+    fig.suptitle(title, fontsize=17, weight="bold")
+    for a in np.atleast_1d(ax):
+        a.grid(axis="y", color="#dbe5eb", lw=.8)
+        a.set_axisbelow(True)
+        a.tick_params(length=0, pad=6)
+    return fig, ax
+
+
+def cells(a, z, fmt, cmap, lo, hi, x, y):
+    a.grid(False)
+    im = a.imshow(z, aspect="auto", cmap=cmap, vmin=lo, vmax=hi)
+    a.set_xticks(range(len(x)), x)
+    a.set_yticks(range(len(y)), y)
+    for (i, j), v in np.ndenumerate(z):
+        rgb = im.cmap(im.norm(v))[:3]
+        color = ink if np.dot(rgb, [.299, .587, .114]) > .58 else "white"
+        a.text(j, i, format(v, fmt), va="center", ha="center", fontsize=11, color=color)
+    return im
+
+
+fig, axes = panels("ガラス面の日射熱取得率と住宅全体の評価値　[%]", height=4.3)
+for a, field, title in zip(axes, ["eta_ac", "eta_ah"], ["冷房期 ηAC", "暖房期 ηAH"]):
+    z = np.empty((5, 5))
+    for r in read("ratings.csv"):
+        z[U.index(float(r["ua"])), E.index(float(r["glass"]))] = float(r[field])
+    cells(a, z[::-1], ".2f", "YlGnBu", 0, 3.6, glass, ua[::-1])
+    a.set(title=title, ylabel="UA [W/(m²·K)]", xlabel="ガラス水準")
+save(fig, "envelope.png")
+
+fig, axes = panels("断熱水準別の年間暖冷房負荷　｜　各棒は30条件の平均", sharey=True)
+for i, a in enumerate(axes):
+    h, k = [v[i].mean(axis=(0, 2)) for v in (H, K)]
+    a.bar(ua, h, width=.66, color=heat, label="暖房")
+    a.bar(ua, k, bottom=h, width=.66, color=cool, label="冷房")
+    for j, (x, y) in enumerate(zip(h, k)):
+        a.text(j, x+y+150, f"{x+y:,.0f}", ha="center", fontsize=11)
+    a.set(title=names[i], xlabel="UA [W/(m²·K)]", ylim=(0, 11000))
+axes[0].set_ylabel("暖冷房負荷 [kWh/年]")
+axes[0].legend(ncol=2, loc="upper left")
+save(fig, "load-split.png")
+
+fig, a = panels("年間暖冷房負荷と空調消費電力量　｜　全300条件", 1, 5.2)
+for i in range(2):
+    a.scatter(Q[i], P[i], color=colors[i], s=27, alpha=.72, label=names[i])
+ext = [r for r in annual if r["power_status"] == "extrapolated"]
+a.scatter([float(r["total_kWh"]) for r in ext], [float(r["aircon_kWh"]) for r in ext],
+          s=100, facecolor="none", edgecolor=ink, lw=1.2, label="電力外挿を含む⑤P")
+a.set(xlabel="年間暖冷房負荷 [kWh/年]", ylabel="年間空調消費電力量 [kWh/年]")
+a.legend(loc="upper left")
+save(fig, "power-load.png")
+
+fig, axes = panels("同一外皮での方式間の差　｜　⑤P − ③P、各UAにつき30組", height=4.6)
+for a, v, title in zip(axes, [Q, P], ["暖冷房負荷", "空調消費電力量（外挿を含む）"]):
+    z = (v[1]-v[0]).transpose(1, 0, 2).reshape(5, -1)
+    for j, vals in enumerate(z):
+        a.scatter(j+np.linspace(-.18, .18, len(vals)), np.sort(vals), s=15, alpha=.68, color=palette[j])
+        a.plot([j-.27, j+.27], [np.median(vals)]*2, color=ink, lw=2.6)
+    a.axhline(0, color=ink, lw=1)
+    a.set(xticks=range(5), xticklabels=ua, xlabel="UA [W/(m²·K)]", title=title, ylabel="差 [kWh/年]")
+save(fig, "paired.png")
+
+fig, axes = panels("C値と年間暖冷房負荷　｜　ガラス5水準の平均", height=5, sharey=True)
+for i, a in enumerate(axes):
+    for j, v in enumerate(Q[i].mean(0)):
+        a.plot(C, v, "o-", color=palette[j], label="UA "+ua[j], ms=5)
+    a.set(title=names[i], xlabel="C値 [cm²/m²]", xticks=C)
+    a.set_xticklabels(["0", "0.30", "0.59", "1.19", "2.37", "4.74"], rotation=42, fontsize=10)
+axes[0].set_ylabel("暖冷房負荷 [kWh/年]")
+axes[0].legend(ncol=2, loc="upper left")
+save(fig, "leakage.png")
+
+fig, axes = panels("気密化に伴う年間暖冷房負荷の減少量　｜　C 4.74 の負荷 − C 0 の負荷", height=4.6)
+z = Q[:, :, :, -1] - Q[:, :, :, 0]
+for i, a in enumerate(axes):
+    cells(a, z[i].T[::-1], ",.0f", "YlGnBu", min(z.min(), 0), z.max(), glass, ua[::-1])
+    a.set(title=names[i]+"　[kWh/年]", xlabel="ガラス水準", ylabel="UA [W/(m²·K)]")
+save(fig, "airtight-effect.png")
+
+fig, axes = panels("日射取得の拡大で暖房と冷房はどう変わるか　｜　G5 − G1", sharey=True)
+for i, a in enumerate(axes):
+    for m, v in enumerate([H, K, Q]):
+        dz = (v[i, -1]-v[i, 0]).mean(axis=-1)
+        if m < 2:
+            a.bar(ua, dz, color=[heat, cool][m], width=.56, label=["暖房", "冷房"][m])
+        else:
+            a.plot(ua, dz, "D-", lw=2, ms=6, color=ink, label="暖冷房計")
+    a.axhline(0, color=ink, lw=.8)
+    a.set(title=names[i], xlabel="UA [W/(m²·K)]", ylim=(-4000, 4600))
+axes[0].legend(ncol=3, loc="upper center", fontsize=10)
+axes[0].set_ylabel("負荷変化 [kWh/年]")
+save(fig, "solar-split.png")
+
+fig, a = panels("同じガラス水準で等負荷帯に入る組合せ　｜　③Pの負荷に対して±5%以内", 1, 3.8)
+pairs = read("matches.csv")
+counts = np.array([[sum(r["glass_id"] == g and float(r["ua_03"]) == u for r in pairs)
+                    for g in glass] for u in U])
+assert counts.sum() == len(pairs)
+cells(a, counts[::-1], "d", "BuGn", 0, counts.max(), glass, ua[::-1])
+a.set(ylabel="③PのUA [W/(m²·K)]", xlabel="ガラス水準　｜　各セル180組のうち該当する組数")
+save(fig, "match-count.png")
+
+rooms = list(dict.fromkeys(r["room"] for r in weeks))
+assert len(rooms) == 13
+periods = ["最寒週", "最暑週"]
+
+
+def room_values(period, metric):
+    z = np.array([[[float(r[metric]) for r in weeks if
+                    (r["period"], r["case"], r["room"]) == (period, case, room)]
+                   for room in rooms] for case in systems])
+    assert z.shape == (2, 13, 150)
+    return z
+
+
+for w, period in enumerate(periods):
+    fig, axes = panels(period + "の13室　｜　週平均値の条件間分布（各方式150条件）",
+                       height=6, sharey=True)
+    for j, (a, metric) in enumerate(zip(axes, ["T_mean", "RH_mean"])):
+        a.set_yticks(range(13), rooms)
+        a.set_ylim(12.7, -1.55)
+        a.set_xlabel(["週平均室温 [℃]", "週平均相対湿度 [%]"][j])
+        a.grid(axis="x", alpha=.24)
+        for i, z in enumerate(room_values(period, metric)):
+            low, med, high = np.percentile(z, [10, 50, 90], axis=1)
+            y = np.arange(13) + (i-.5)*.35
+            a.hlines(y, low, high, colors=colors[i], lw=2.3)
+            a.scatter(med, y, s=34, color=colors[i], label=names[i], zorder=3)
+        if j == 0:
+            a.legend(loc="upper center", ncol=2, fontsize=10)
+        else:
+            a.text(.5, .96, "点は中央値、線は第10〜90百分位", transform=a.transAxes,
+                   ha="center", fontsize=10)
+    save(fig, ["winter-rooms.png", "summer-rooms.png"][w])
+
+fig, axes = panels("温度・湿度の閾値を外れた時間　｜　各室の平均時間 [h/週]", height=6.3)
+for a, period, cols, labels in zip(axes, periods,
+        [["T_lt18_h", "RH_lt40_h"], ["T_gt28_h", "RH_gt60_h"]],
+        [["18℃未満", "40%未満"], ["28℃超", "60%超"]]):
+    z = np.column_stack([room_values(period, k).mean(2).T for k in cols])
+    ticks = [s+"\n"+l for l in labels for s in ["③P", "⑤P"]]
+    cells(a, z, ".0f", "YlGnBu", 0, 168, ticks, rooms)
+    a.set_title(period)
+save(fig, "thresholds.png")
+
+fig, axes = panels("LDと他室の室温差　｜　毎時の絶対差を週内・全条件で平均", height=5.8, sharey=True)
+for a, period in zip(axes, periods):
+    z = room_values(period, "abs_T_gap_LD").mean(2)[:, 1:]
+    a.set_yticks(range(12), rooms[1:])
+    a.set_ylim(11.7, -1.6)
+    a.set(title=period, xlabel="LDとの温度差 [℃]", xlim=(0, 8))
+    a.hlines(range(12), z[0], z[1], lw=3, color="#b5c4cf")
+    for i in range(2):
+        a.scatter(z[i], range(12), color=colors[i], s=52, label=names[i], zorder=3)
+    a.legend(loc="upper center", ncol=2, fontsize=10)
+    assert z.max() < 8
+save(fig, "room-gap.png")
+
+fig, axes = panels("最暑週の寝室　｜　週平均室温と湿度の関係", height=4.7)
+for j, (a, field) in enumerate(zip(axes, ["RH_mean", "x_g_per_kg"])):
+    for i in range(2):
+        x = room_values("最暑週", "T_mean")[i, rooms.index("寝室")]
+        y = room_values("最暑週", field)[i, rooms.index("寝室")]
+        a.scatter(x, y, color=colors[i], alpha=.65, s=23, label=names[i])
+    a.set(xlabel="週平均室温 [℃]", ylabel=["相対湿度 [%]", "絶対湿度 [g/kg(DA)]"][j])
+axes[0].legend(loc="best", fontsize=10)
+save(fig, "moisture.png")
+
+fig, axes = panels("補足検証　｜　電力モデルの適用範囲と連成計算の収束", height=4.7)
+a, b = axes
+events = read("warnings.csv")
+ordered = sorted(ext, key=lambda r: float(r["max_out_of_range_T_C"]))
+for i, hour in enumerate(["00:00", "01:00"]):
+    by_id = {r["case_id"]: float(r["hall_C"]) for r in events if r["hour"].endswith(hour)}
+    a.scatter(range(1, 11), [by_id.get(r["case_id"], np.nan) for r in ordered],
+              label="5月30日 "+hour, color=colors[i], s=52)
+a.axhline(35, color=ink, ls="--")
+a.set(title="冷房時の吸込温度　全13時間", ylabel="2階ホールの室温 [℃]",
+      xlabel="最高吸込温度の低い順（対象10条件）", xticks=range(1, 11), ylim=(34.5, 41))
+a.legend(loc="upper left", fontsize=10)
+trace = read("fan_convergence.csv")
+b.plot([int(r["inner_iteration"]) for r in trace], [float(r["signed_change_K"]) for r in trace],
+       lw=2.2, color=colors[0], label="修正前のAC出口")
+b.axhline(.001, color=ink, ls="--", label="収束基準 0.001 K")
+b.scatter([84], [.000885], color=colors[1], s=60, zorder=4, label="検証版の第84反復")
+b.axvline(73, color=colors[1], lw=1, ls=":")
+b.set(title="暖房時の温度変化　2月11日7時", xlabel="内側反復回数", ylabel="温度変化 [K]（対数軸）",
+      yscale="log", ylim=(.00055, .35))
+b.legend(fontsize=10, loc="upper right")
+save(fig, "checks.png")

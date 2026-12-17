@@ -4,6 +4,12 @@
 
 **[研究報告を読む｜東京・300条件](comparison/tokyo-300/README.md)**　·　[年間集計](comparison/tokyo-300/annual.csv)　·　[最寒週・最暑週の室別集計](comparison/tokyo-300/weeks.csv)
 
+## 全23図から選ぶ
+
+[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
+
+![UA値別の年間暖房負荷と冷房負荷の内訳](comparison/tokyo-300/load-split.png)
+
 ## 計算条件一覧
 
 |項目|③P 個別空調|⑤P 全館空調|
