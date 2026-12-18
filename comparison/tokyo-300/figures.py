@@ -31,10 +31,20 @@ def save(fig, name):
     plt.close(fig)
 
 
+eta_ac = {(float(r["ua"]), float(r["glass"])): float(r["eta_ac"]) for r in read("ratings.csv")}
+assert len(eta_ac) == len(U) * len(E)
+
+
+def eta_range(g):
+    values = [eta_ac[u, g] for u in U]
+    return f"{min(values):.3f}〜{max(values):.3f}"
+
+
 T = np.full((2, 5, 5, 6), np.nan)
 for r in read("annual.csv"):
     key = (systems.index(r["case"]), E.index(float(r["glass"])),
            U.index(float(r["ua"])), C.index(float(r["c_value"])))
+    assert abs(eta_ac[U[key[2]], E[key[1]]] - float(r["eta_ac"])) < 1e-10
     assert np.isnan(T[key])
     T[key] = float(r["total_kWh"])
     assert abs(T[key] - float(r["heat_kWh"]) - float(r["cool_kWh"])) < 1e-6
@@ -48,9 +58,9 @@ for i in range(2):
     delta = (T[i, -1] - T[i, 0]).mean(axis=1)
     bars = ax.bar(np.arange(5) + (i - .5) * .38, delta, .36, color=colors[i], label=names[i])
     ax.bar_label(bars, fmt="%+.0f", padding=4, fontsize=10)
-ax.set(xticks=range(5), xticklabels=[f"{u:.2f}" for u in U],
-       xlabel="UA値  [W/(m²·K)]", ylabel="年間暖冷房負荷の変化  [kWh/年]", ylim=(min(-100, (T[:, -1]-T[:, 0]).mean(axis=2).min()*1.35), (T[:, -1]-T[:, 0]).mean(axis=2).max()*1.4))
-ax.set_title("ガラス面の日射熱取得率を0.1217から0.6813に上げたときの変化　｜　C値6水準の平均", pad=14)
+ax.set(xticks=range(5), xticklabels=[f"{u:.2f}\n{eta_ac[u, E[0]]:.3f} → {eta_ac[u, E[-1]]:.3f}" for u in U],
+       xlabel="上段　UA [W/(m²·K)]　　　下段　住宅のηAC [%]（G1 → G5）", ylabel="年間暖冷房負荷の変化  [kWh/年]", ylim=(min(-100, (T[:, -1]-T[:, 0]).mean(axis=2).min()*1.35), (T[:, -1]-T[:, 0]).mean(axis=2).max()*1.4))
+ax.set_title("ガラス面の日射熱取得率 g を0.1217から0.6813に変更　｜　C値6水準の平均", pad=14)
 ax.legend(frameon=False, loc="upper center", ncol=2)
 save(fig, "solar-effect.png")
 
@@ -59,8 +69,8 @@ for i, ax in enumerate(axes):
     for u, ua in enumerate(U):
         ax.plot(E, np.nanmean(T[i, :, u], axis=1), marker="o", label=f"UA {ua:.2f}",
                 color=["#235591", "#058679", "#8866ab", "#ca7224", "#aa3631"][u])
-    ax.set(title=names[i], xlabel="ガラス面の日射熱取得率", xticks=E,
-           xticklabels=[f"{g:.4f}" for g in E])
+    ax.set(title=names[i], xlabel="上段　ガラスの g　　　下段　住宅のηAC [%]（UA 5水準の範囲）", xticks=E,
+           xticklabels=[f"{g:.4f}\n{eta_range(g)}" for g in E], xlim=(.058, .752))
     ax.grid(alpha=.2)
     ax.tick_params(labelsize=9)
 axes[0].set_ylabel("年間暖冷房負荷 [kWh/年]")
@@ -73,7 +83,7 @@ levels = np.arange(int(np.nanmin(T) // 500) * 500, int(np.nanmax(T) // 500 + 2) 
 assert np.nanmin(T) >= levels.min() and np.nanmax(T) <= levels.max()
 for j, eta in enumerate(E):
     fig, axes = plt.subplots(2, 2, figsize=(13, 10), layout="constrained")
-    fig.suptitle(f"東京  ｜  G{j+1}　ガラス面の日射熱取得率 {eta:.4f}　年間暖冷房負荷と基準に対する差率", fontsize=17)
+    fig.suptitle(f"東京　G{j+1}　ガラスの日射熱取得率 g＝{eta:.4f}　｜　住宅のηAC＝{eta_range(eta)}%\n年間暖冷房負荷と基準に対する差率", fontsize=15)
     for i in range(2):
         ax = axes[0, i]
         z = T[i, j]
@@ -105,8 +115,9 @@ for j, eta in enumerate(E):
         ax.set_title(["⑤Pと同じUA・Cの③Pを基準とした差率 [%]",
                       "⑤Pと固定した③P（UA 0.45・C 0.59）との差率 [%]"][i])
     for ax in axes.flat:
-        ax.set(xticks=C, yticks=U, xlabel="C値 [cm²/m²]", ylabel="UA値 [W/(m²·K)]",
+        ax.set(xticks=C, yticks=U, xlabel="C値 [cm²/m²]", ylabel="UA [W/(m²·K)]  ／  ηAC [%]",
                xlim=(-.18, 4.94), ylim=(.175, .88))
+        ax.set_yticklabels([f"{u:.2f}  /  {eta_ac[u, eta]:.3f}" for u in U])
         ax.set_xticklabels(["0"] + [f"{c:.2f}" for c in C[1:]])
         ax.tick_params(labelsize=9)
     fig.colorbar(q, ax=axes[0], orientation="horizontal", aspect=55, shrink=.75,
@@ -117,7 +128,7 @@ for j, eta in enumerate(E):
 series = read("reference.csv")
 for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週  7月31日〜8月6日")]:
     fig, axes = plt.subplots(4, 2, figsize=(12, 9), layout="constrained", sharex=True, sharey="col")
-    fig.suptitle(title + "　｜　UA 0.45、ガラス面の日射熱取得率 0.2433、C 0.59", fontsize=16)
+    fig.suptitle(title + f"　｜　UA 0.45、ガラス g＝{E[1]:.4f}、住宅のηAC＝{eta_ac[.45, E[1]]:.3f}%、C 0.59", fontsize=14)
     for k, room in enumerate(["LD", "寝室", "2階ホール", "洗面所"]):
         for m, field in enumerate(["T_C", "RH_pct"]):
             ax = axes[k, m]
@@ -147,7 +158,8 @@ for r in annual:
 assert np.isfinite(cube).all()
 H, K, Q, P = np.moveaxis(cube, -1, 0)
 ua = [f"{u:.2f}" for u in U]
-glass = [f"G{i}" for i in range(1, 6)]
+glass_ids = [f"G{i}" for i in range(1, 6)]
+glass = [f"{key}\n{g:.4f}" for key, g in zip(glass_ids, E)]
 palette = ["#1b6486", "#009887", "#8065a7", "#da8212", "#bb4141"]
 heat, cool = "#d65a38", "#277eac"
 ink = "#18334a"
@@ -166,7 +178,7 @@ def panels(title, n=2, height=4.8, **kw):
     return fig, ax
 
 
-def cells(a, z, fmt, cmap, lo, hi, x, y):
+def cells(a, z, fmt, cmap, lo, hi, x, y, show_eta=False):
     a.grid(False)
     im = a.imshow(z, aspect="auto", cmap=cmap, vmin=lo, vmax=hi)
     a.set_xticks(range(len(x)), x)
@@ -174,7 +186,10 @@ def cells(a, z, fmt, cmap, lo, hi, x, y):
     for (i, j), v in np.ndenumerate(z):
         rgb = im.cmap(im.norm(v))[:3]
         color = ink if np.dot(rgb, [.299, .587, .114]) > .58 else "white"
-        a.text(j, i, format(v, fmt), va="center", ha="center", fontsize=11, color=color)
+        label = format(v, fmt)
+        if show_eta:
+            label += f"\n{eta_ac[float(y[i]), E[j]]:.3f}%"
+        a.text(j, i, label, va="center", ha="center", fontsize=10 if show_eta else 11, color=color)
     return im
 
 
@@ -183,8 +198,8 @@ for a, field, title in zip(axes, ["eta_ac", "eta_ah"], ["冷房期 ηAC", "暖�
     z = np.empty((5, 5))
     for r in read("ratings.csv"):
         z[U.index(float(r["ua"])), E.index(float(r["glass"]))] = float(r[field])
-    cells(a, z[::-1], ".2f", "YlGnBu", 0, 3.6, glass, ua[::-1])
-    a.set(title=title, ylabel="UA [W/(m²·K)]", xlabel="ガラス水準")
+    cells(a, z[::-1], ".3f", "YlGnBu", 0, 3.6, glass, ua[::-1])
+    a.set(title=title, ylabel="UA [W/(m²·K)]", xlabel="ガラス水準と日射熱取得率 g")
 save(fig, "envelope.png")
 
 fig, axes = panels("断熱水準別の年間暖冷房負荷　｜　各棒は30条件の平均", sharey=True)
@@ -229,11 +244,11 @@ axes[0].set_ylabel("暖冷房負荷 [kWh/年]")
 axes[0].legend(ncol=2, loc="upper left")
 save(fig, "leakage.png")
 
-fig, axes = panels("気密化に伴う年間暖冷房負荷の減少量　｜　C 4.74 の負荷 − C 0 の負荷", height=4.6)
+fig, axes = panels("気密化に伴う年間暖冷房負荷の減少量　｜　C 4.74 の負荷 − C 0 の負荷", height=5.6)
 z = Q[:, :, :, -1] - Q[:, :, :, 0]
 for i, a in enumerate(axes):
-    cells(a, z[i].T[::-1], ",.0f", "YlGnBu", min(z.min(), 0), z.max(), glass, ua[::-1])
-    a.set(title=names[i]+"　[kWh/年]", xlabel="ガラス水準", ylabel="UA [W/(m²·K)]")
+    cells(a, z[i].T[::-1], ",.0f", "YlGnBu", min(z.min(), 0), z.max(), glass, ua[::-1], show_eta=True)
+    a.set(title=names[i]+"　上段は減少量 [kWh/年]、下段はηAC", xlabel="ガラス水準と日射熱取得率 g", ylabel="UA [W/(m²·K)]")
 save(fig, "airtight-effect.png")
 
 fig, axes = panels("日射取得の拡大で暖房と冷房はどう変わるか　｜　G5 − G1", sharey=True)
@@ -250,13 +265,13 @@ axes[0].legend(ncol=3, loc="upper center", fontsize=10)
 axes[0].set_ylabel("負荷変化 [kWh/年]")
 save(fig, "solar-split.png")
 
-fig, a = panels("同じガラス水準で等負荷帯に入る組合せ　｜　③Pの負荷に対して±5%以内", 1, 3.8)
+fig, a = panels("同じガラス水準で等負荷帯に入る組合せ　｜　③Pの負荷に対して±5%以内", 1, 5.1)
 pairs = read("matches.csv")
 counts = np.array([[sum(r["glass_id"] == g and float(r["ua_03"]) == u for r in pairs)
-                    for g in glass] for u in U])
+                    for g in glass_ids] for u in U])
 assert counts.sum() == len(pairs)
-cells(a, counts[::-1], "d", "BuGn", 0, counts.max(), glass, ua[::-1])
-a.set(ylabel="③PのUA [W/(m²·K)]", xlabel="ガラス水準　｜　各セル180組のうち該当する組数")
+cells(a, counts[::-1], "d", "BuGn", 0, counts.max(), glass, ua[::-1], show_eta=True)
+a.set(ylabel="③PのUA [W/(m²·K)]", xlabel="ガラス水準と g　｜　上段は180組中の該当数、下段は③PのηAC")
 save(fig, "match-count.png")
 
 rooms = list(dict.fromkeys(r["room"] for r in weeks))
