@@ -362,3 +362,39 @@ b.set(title="暖房時の温度変化　2月11日7時", xlabel="内側反復回�
       yscale="log", ylim=(.00055, .35))
 b.legend(fontsize=10, loc="upper right")
 save(fig, "checks.png")
+
+
+def plot_layers():
+    from matplotlib.patches import Patch
+
+    rows = read("layers.csv")
+    palette = {"せっこうボード": "#9babba", "中空層": "#e1ebf0", "グラスウール": "#eeb75d",
+               "合板": "#a16e4c", "押出法": "#68bfb9", "通気層": "#c9deee", "木片セメント板": "#415976"}
+    fig, axes = plt.subplots(2, 1, figsize=(11, 7.8))
+    fig.subplots_adjust(left=.12, right=.97, top=.85, bottom=.085, hspace=.46)
+    fig.legend(handles=[Patch(color=c, label="XPS" if k == "押出法" else k)
+                        for k, c in palette.items()], loc="upper center", ncol=7, frameon=False,
+               columnspacing=1.1, handlelength=1.2, fontsize=10)
+    for ax, part, end in zip(axes, ["外壁", "天井"], ["外気", "小屋裏"]):
+        for y, ua in enumerate(U):
+            pos = 0
+            for r in rows:
+                if r["part"] != part or r["section"] != "1" or float(r["ua"]) != ua:
+                    continue
+                width = float(r["mm"])
+                color = next(c for k, c in palette.items() if k in r["material"])
+                ax.barh(y, width, left=pos, height=.68, color=color, edgecolor="white")
+                if width >= 40:
+                    ax.text(pos + width / 2, y, f"{width:g}", ha="center", va="center", color="#132b39")
+                pos += width
+            ax.text(pos + 5, y, f"{pos:g} mm", va="center", color="#415976", fontsize=10)
+        ax.set(yticks=range(5), yticklabels=[f"UA {u:.2f}" for u in U], xlim=(0, 465))
+        ax.set_title(f"{part}の一般部　｜　室内側 → {end}側", loc="left", pad=10, weight="bold")
+        ax.set_xlabel("室内側からの距離 [mm]")
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#e0e7ed")
+        ax.tick_params(length=0, pad=6)
+    save(fig, "layers.png")
+
+
+plot_layers()

@@ -4,9 +4,9 @@
 
 **[研究報告を読む｜東京・300条件](comparison/tokyo-300/README.md)**　·　[年間集計](comparison/tokyo-300/annual.csv)　·　[最寒週・最暑週の室別集計](comparison/tokyo-300/weeks.csv)
 
-## 全23図から選ぶ
+## 全24図から選ぶ
 
-[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
+[外壁・天井の断面図](comparison/tokyo-300/README.md#layers)　｜　[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
 
 ![UA値別の年間暖房負荷と冷房負荷の内訳](comparison/tokyo-300/load-split.png)
 
@@ -37,6 +37,8 @@
 ![ガラスの日射熱取得率と年間負荷](comparison/tokyo-300/solar-levels.png)
 
 住宅全体のηAC・ηAHは、ガラス面の値と別に[25組の外皮仕様で再評価](comparison/tokyo-300/ratings.csv)した。例えば同じg＝0.6813でも、ηACはUA 0.20で2.437%、UA 0.84で2.853%となる。
+
+UA 0.59、0.24、0.20では年間計算の天井断熱厚が外皮評価用の試算資料と異なる。[実際の層構成と評価値の扱い](comparison/tokyo-300/README.md#layers)を参照されたい。
 
 ### ガラスの日射熱取得率とUA値別のηAC（%）
 
