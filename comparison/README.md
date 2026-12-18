@@ -1,6 +1,6 @@
 # 旧研究の参考資料 ①〜⑤の全計算ケースと年間比較
 
-**[東京・③Pと⑤Pの180条件の分析報告](tokyo-180/README.md)** ｜ [研究トップ](../README.md)
+**[東京・③Pと⑤Pの300条件の分析報告](tokyo-300/README.md)** ｜ [先行研究180条件](tokyo-180/README.md) ｜ [研究トップ](../README.md)
 
 [旧研究の概要（②と⑤）](../legacy-02-05.md) · [全120条件の年間CSV](annual_results.csv)
 
