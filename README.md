@@ -4,9 +4,9 @@
 
 **[研究報告を読む｜東京・300条件](comparison/tokyo-300/README.md)**　·　[年間集計](comparison/tokyo-300/annual.csv)　·　[最寒週・最暑週の室別集計](comparison/tokyo-300/weeks.csv)
 
-## 全23図から選ぶ
+## 全24図から選ぶ
 
-[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
+[外壁・天井の断面図](comparison/tokyo-300/README.md#layers)　｜　[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
 
 ![UA値別の年間暖房負荷と冷房負荷の内訳](comparison/tokyo-300/load-split.png)
 
@@ -17,6 +17,7 @@
 |住宅・気象|基礎断熱の標準住宅、東京標準気象2020年版|同左|
 |UA値 [W/(m²·K)]|0.20、0.24、0.45、0.59、0.84|同左|
 |ガラス面の日射熱取得率 g|0.1217、0.2433、0.3650、0.4867、0.6813|同左|
+|住宅の冷房期平均日射熱取得率 ηAC [%]|0.579〜1.002、0.983〜1.404、1.387〜1.807、1.791〜2.209、2.437〜2.853（左からG1〜G5）|同左|
 |C値 [cm²/m²]|0、0.30、0.59、1.19、2.37、4.74|同左|
 |空調・制御|居室別4台、室ごとの時刻指定|ダクト式1台、居間・食堂（LD）の室温で制御|
 |暖房／冷房の設定温度|20℃／27・28℃（寝室は冷房のみ）|20℃／27℃|
@@ -37,7 +38,19 @@
 
 住宅全体のηAC・ηAHは、ガラス面の値と別に[25組の外皮仕様で再評価](comparison/tokyo-300/ratings.csv)した。例えば同じg＝0.6813でも、ηACはUA 0.20で2.437%、UA 0.84で2.853%となる。
 
-**年間負荷と等負荷帯**　[G1（0.1217）](comparison/tokyo-300/G1.png)　[G2（0.2433）](comparison/tokyo-300/G2.png)　[G3（0.3650）](comparison/tokyo-300/G3.png)　[G4（0.4867）](comparison/tokyo-300/G4.png)　[G5（0.6813）](comparison/tokyo-300/G5.png)
+UA 0.59、0.24、0.20では年間計算の天井断熱厚が外皮評価用の試算資料と異なる。[実際の層構成と評価値の扱い](comparison/tokyo-300/README.md#layers)を参照されたい。
+
+### ガラスの日射熱取得率とUA値別のηAC（%）
+
+ガラス面の垂直入射日射熱取得率 g は窓の計算に用いた無次元の入力値である。住宅全体の冷房期平均日射熱取得率 ηAC は、窓以外の外皮も含めて算出した。表の各行でガラスの g を固定し、UA値に対応する列からηAC（%）を読む。今回のモデルではC値と空調方式によってηACは変わらない。 水準名から等高線図を開ける。
+
+|水準|ガラス g|UA 0.20|UA 0.24|UA 0.45|UA 0.59|UA 0.84|
+|---|---:|---:|---:|---:|---:|---:|
+|[G1](comparison/tokyo-300/G1.png)|0.1217|0.579|0.594|0.730|0.862|1.002|
+|[G2](comparison/tokyo-300/G2.png)|0.2433|0.983|0.997|1.133|1.266|1.404|
+|[G3](comparison/tokyo-300/G3.png)|0.3650|1.387|1.401|1.537|1.669|1.807|
+|[G4](comparison/tokyo-300/G4.png)|0.4867|1.791|1.805|1.941|2.073|2.209|
+|[G5](comparison/tokyo-300/G5.png)|0.6813|2.437|2.451|2.587|2.719|2.853|
 
 **室温と相対湿度**　[最寒週](comparison/tokyo-300/cold.png)　[最暑週](comparison/tokyo-300/hot.png)
 
