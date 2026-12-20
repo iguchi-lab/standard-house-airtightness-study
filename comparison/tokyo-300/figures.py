@@ -87,21 +87,24 @@ lookup = {(r["case"], float(r["ua"]), float(r["glass"]), float(r["c_value"])): r
 assert len(lookup) == len(records) == 300
 refs = {4: .84, 5: .59}
 fields = ["total_kWh", "aircon_kWh"]
-comparisons = []
+contour_rows = []
 for grade, u0 in refs.items():
     for g in E:
         base = lookup["03P", u0, g, 1.19]
         for u in U:
-            for c in C[1:]:
+            for c in C:
                 r = lookup["05P", u, g, c]
                 q, e = [float(r[k]) for k in fields]
                 q0, e0 = [float(base[k]) for k in fields]
-                comparisons.append(dict(grade=grade, reference=base["case_id"], ua_ref=u0, C_ref=1.19,
+                contour_rows.append(dict(grade=grade, reference=base["case_id"], ua_ref=u0, C_ref=1.19,
                     etaAC_ref=base["eta_ac"], case_id=r["case_id"], ua=u, C=c, glass_id=r["glass_id"],
                     glass=g, etaAC_pct=r["eta_ac"], Q_ref=q0, Q=q, E_ref=e0, E=e,
                     Q_delta_pct=100*(q/q0-1), E_delta_pct=100*(e/e0-1),
                     Q_band=abs(q/q0-1)<=.05, E_band=abs(e/e0-1)<=.05,
                     Q_ok=q<=q0, E_ok=e<=e0, both_ok=q<=q0 and e<=e0, power_status=r["power_status"]))
+# C=0 is a simulated limit shown on contours only, outside the design counts.
+comparisons = [r for r in contour_rows if r["C"] > 0]
+assert len(contour_rows) == 300 and len(comparisons) == 250
 with (HERE/"proposal.csv").open("w", newline="", encoding="utf8") as file:
     writer = csv.DictWriter(file, fieldnames=comparisons[0], lineterminator="\n")
     writer.writeheader()
@@ -121,15 +124,16 @@ legend += [Line2D([], [], color=navy, lw=2, label="増減ゼロ"),
            Line2D([], [], color=navy, marker="o", lw=0, label="増加なし"),
            Line2D([], [], color=navy, marker="o", mfc="white", lw=0, label="増加"),
            Line2D([], [], color=navy, marker="x", lw=0, label="電力外挿")]
-X, Y = np.meshgrid(C[1:], U)
+X, Y = np.meshgrid(C, U)
 for j, g in enumerate(E):
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
     fig.subplots_adjust(left=.108, right=.977, bottom=.145, top=.852, hspace=.39, wspace=.265)
     fig.text(.05, .954, f"G{j+1}　g＝{g:.4f}　｜　全館空調の年間負荷と空調消費電力量の差率",
              fontsize=18, color=navy, weight="bold")
-    fig.text(.05, .915, "各行の基準は個別空調（C＝1.19、同じ g）。縦軸は全館空調の UA ／ ηAC（%）。点の判定は丸め前の値を使用。", color=navy)
+    fig.text(.05, .915, "各行の基準は個別空調（C＝1.19、同じ g）。縦軸は全館空調の UA ／ ηAC（%）。C＝0 は漏気ゼロの参考点。", color=navy)
     for i, (grade, u0) in enumerate(refs.items()):
-        rows = sample(grade, j)
+        rows = [r for r in contour_rows if r["grade"] == grade and r["glass"] == g]
+        assert [(r["C"], r["ua"]) for r in rows] == list(zip(X.flat, Y.flat))
         for col, field in enumerate(["Q","E"]):
             ax = axes[i,col]
             z = np.array([r[field+"_delta_pct"] for r in rows]).reshape(X.shape)
@@ -140,7 +144,7 @@ for j, g in enumerate(E):
                 labels = ax.clabel(lines,fmt="%+d",fontsize=8,inline=False)
                 for label in labels:
                     cx, uy = label.get_position()
-                    if not (.48 < cx < 4.55 and .22 < uy < .82) or (min(abs(cx-x) for x in C)<.18 and min(abs(uy-y) for y in U)<.025):
+                    if not (.16 < cx < 4.55 and .22 < uy < .82) or (min(abs(cx-x) for x in C)<.18 and min(abs(uy-y) for y in U)<.025):
                         label.set_visible(False)
                     else:
                         label.set_bbox(dict(fc="white",ec="none",alpha=.75,pad=.3))
@@ -152,12 +156,12 @@ for j, g in enumerate(E):
                 else:
                     ax.scatter(x,y,facecolor=navy if v<=0 else "white",edgecolor=navy,s=28,clip_on=False,zorder=5)
             title = ["負荷 Q", "電力量 E"][col]
-            count = sum(r[field+"_ok"] for r in rows)
-            ax.set_title(f"等級{grade}比　{title}　｜　基準 {rows[0][field+'_ref']:,.0f} kWh/年　｜　増加なし {count}/25",
-                         fontsize=12, color=navy, pad=11, weight="bold")
-            ax.set(xticks=C[1:],xticklabels=[f"{c:.2f}" for c in C[1:]],yticks=U,
+            count = sum(r[field+"_ok"] for r in rows if r["C"] > 0)
+            ax.set_title(f"等級{grade}比　{title}　｜　基準 {rows[0][field+'_ref']:,.0f} kWh/年　｜　増加なし {count}/25（C＞0）",
+                         fontsize=11, color=navy, pad=11, weight="bold")
+            ax.set(xticks=C,xticklabels=[f"{c:.2f}" if c else "0" for c in C],yticks=U,
                    yticklabels=[f"{u:.2f} / {eta_ac[u,g]:.3f}" for u in U],
-                   xlabel="全館空調の C 値 [cm²/m²]", xlim=(.30,4.74),ylim=(.20,.84))
+                   xlabel="全館空調の C 値 [cm²/m²]", xlim=(0,4.74),ylim=(.20,.84))
             ax.tick_params(labelsize=9)
             ax.grid(color="white",alpha=.4)
             ax.set_axisbelow(True)

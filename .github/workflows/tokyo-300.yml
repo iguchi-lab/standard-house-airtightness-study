@@ -1,0 +1,62 @@
+name: Tokyo 300 report
+on:
+  pull_request:
+    paths:
+      - 'comparison/tokyo-300/**'
+      - '.github/workflows/tokyo-300.yml'
+permissions:
+  contents: read
+jobs:
+  figures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: comparison/tokyo-300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install plotting dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-ipafont-gothic
+          python -m pip install 'numpy>=2,<3' 'matplotlib>=3.10,<4'
+      - name: Rebuild figures and verify comparison data
+        env:
+          JP_FONT: IPAGothic
+        run: |
+          python - <<'PY'
+          import csv
+          import runpy
+          import shutil
+          import tempfile
+          from pathlib import Path
+          from PIL import Image
+
+          with tempfile.TemporaryDirectory() as tmp:
+              out = Path(tmp)
+              for src in Path('.').glob('*.csv'):
+                  if src.name != 'proposal.csv':
+                      shutil.copy(src, out)
+              script = shutil.copy('figures.py', out)
+              result = runpy.run_path(script)
+              assert result['C'] == [0, .30, .59, 1.19, 2.37, 4.74]
+              assert sum(r['C'] == 0 for r in result['contour_rows']) == 50
+              assert all(r['C'] > 0 for r in result['comparisons'])
+              def rows(path):
+                  with path.open(encoding='utf-8-sig') as f:
+                      return list(csv.reader(f))
+              assert rows(out / 'proposal.csv') == rows(Path('proposal.csv'))
+              report = Path('README.md').read_text(encoding='utf-8')
+              for i in range(1, 6):
+                  name = f'G{i}.png'
+                  assert f']({name})' in report
+                  for path in (Path(name), out / name):
+                      with Image.open(path) as im:
+                          assert im.format == 'PNG' and im.size == (2240, 1600)
+                          im.verify()
+          PY
