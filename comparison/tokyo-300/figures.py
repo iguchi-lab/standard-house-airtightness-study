@@ -78,59 +78,138 @@ axes[0].legend(frameon=False, ncol=2)
 fig.suptitle("断熱仕様別の年間暖冷房負荷　｜　C値6水準の平均", fontsize=15)
 save(fig, "solar-levels.png")
 
-X, Y = np.meshgrid(C, U)
-levels = np.arange(int(np.nanmin(T) // 500) * 500, int(np.nanmax(T) // 500 + 2) * 500, 500)
-assert np.nanmin(T) >= levels.min() and np.nanmax(T) <= levels.max()
-for j, eta in enumerate(E):
-    fig, axes = plt.subplots(2, 2, figsize=(13, 10), layout="constrained")
-    fig.suptitle(f"東京　G{j+1}　ガラスの日射熱取得率 g＝{eta:.4f}　｜　住宅のηAC＝{eta_range(eta)}%\n年間暖冷房負荷と基準に対する差率", fontsize=15)
-    for i in range(2):
-        ax = axes[0, i]
-        z = T[i, j]
-        q = ax.contourf(X, Y, z, levels, cmap="YlGnBu")
-        lines = ax.contour(X, Y, z, levels[::2], colors="white", linewidths=.8)
-        ax.clabel(lines, fmt="%d", fontsize=9, colors="#112f40", inline=False)
-        for txt in ax.texts:
-            x, y = txt.get_position()
-            txt.set_visible(.14 < x < 4.6 and .225 < y < .82)
-            txt.set_bbox(dict(facecolor="white", edgecolor="none", alpha=.88, pad=.5))
-        ax.set_title(names[i])
-        good = np.isfinite(z)
-        ax.scatter(X[~good], Y[~good], marker="x", color="#932040")
-        ax.scatter(X[good], Y[good], color="#142f48", s=12, edgecolors="white", linewidths=.4)
-        ax = axes[1, i]
-        base = T[0, j] if i == 0 else T[0, j, 2, 2]
-        pct = 100 * (T[1, j] / base - 1)
-        ax.contourf(X, Y, pct, [-1e4, -5, 5, 1e4],
-                    colors=["#93d5d1", "#ffdb76", "#f4c4be"])
-        if np.nanmin(pct) < 0 < np.nanmax(pct):
-            ax.contour(X, Y, pct, [0], colors="#112f40", linewidths=2)
-        for x, y, value in zip(X.flat, Y.flat, pct.flat):
-            if not np.isfinite(value):
-                ax.scatter(x, y, marker="x", color="#932040")
-                continue
-            ax.text(x, y, f"{value:+.0f}", ha="center", va="center", fontsize=8,
-                    bbox=dict(facecolor="#ffdb76" if abs(value) <= 5 else "white",
-                              edgecolor="none", alpha=.88, pad=.5))
-        ax.set_title(["⑤Pと同じUA・Cの③Pを基準とした差率 [%]",
-                      "⑤Pと固定した③P（UA 0.45・C 0.59）との差率 [%]"][i])
-    for ax in axes.flat:
-        ax.set(xticks=C, yticks=U, xlabel="C値 [cm²/m²]", ylabel="UA [W/(m²·K)]  ／  ηAC [%]",
-               xlim=(-.18, 4.94), ylim=(.175, .88))
-        ax.set_yticklabels([f"{u:.2f}  /  {eta_ac[u, eta]:.3f}" for u in U])
-        ax.set_xticklabels(["0"] + [f"{c:.2f}" for c in C[1:]])
-        ax.tick_params(labelsize=9)
-    fig.colorbar(q, ax=axes[0], orientation="horizontal", aspect=55, shrink=.75,
-                 ticks=levels[::2], label="年間暖冷房負荷 [kWh/年]")
-    fig.supxlabel("差率の区分　青緑：−5%未満　　黄：±5%以内　　赤：＋5%超　　黒線：差率0%（該当時のみ）", fontsize=11)
-    save(fig, f"G{j+1}.png")
+# Compare like-for-like glazing against two individual HVAC references.
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+
+records = read("annual.csv")
+lookup = {(r["case"], float(r["ua"]), float(r["glass"]), float(r["c_value"])): r for r in records}
+assert len(lookup) == len(records) == 300
+refs = {4: .84, 5: .59}
+fields = ["total_kWh", "aircon_kWh"]
+comparisons = []
+for grade, u0 in refs.items():
+    for g in E:
+        base = lookup["03P", u0, g, 1.19]
+        for u in U:
+            for c in C[1:]:
+                r = lookup["05P", u, g, c]
+                q, e = [float(r[k]) for k in fields]
+                q0, e0 = [float(base[k]) for k in fields]
+                comparisons.append(dict(grade=grade, reference=base["case_id"], ua_ref=u0, C_ref=1.19,
+                    etaAC_ref=base["eta_ac"], case_id=r["case_id"], ua=u, C=c, glass_id=r["glass_id"],
+                    glass=g, etaAC_pct=r["eta_ac"], Q_ref=q0, Q=q, E_ref=e0, E=e,
+                    Q_delta_pct=100*(q/q0-1), E_delta_pct=100*(e/e0-1),
+                    Q_band=abs(q/q0-1)<=.05, E_band=abs(e/e0-1)<=.05,
+                    Q_ok=q<=q0, E_ok=e<=e0, both_ok=q<=q0 and e<=e0, power_status=r["power_status"]))
+with (HERE/"proposal.csv").open("w", newline="", encoding="utf8") as file:
+    writer = csv.DictWriter(file, fieldnames=comparisons[0], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(comparisons)
+
+
+def sample(grade, j):
+    return [r for r in comparisons if r["grade"]==grade and r["glass"]==E[j]]
+
+
+navy, teal, red = "#17334a", "#00796d", "#a43b24"
+fills = ["#99d4c1", "#d6f0e8", "#fff1ad", "#f8dbbf", "#f4b09b", "#e78876"]
+breaks = [-100, -20, -5, 5, 25, 75, 1000]
+legend = [Patch(facecolor=color, label=label) for color, label in zip(fills,
+          ["−20%未満", "−20〜−5%", "±5%の帯", "＋5〜25%", "＋25〜75%", "＋75%以上"])]
+legend += [Line2D([], [], color=navy, lw=2, label="増減ゼロ"),
+           Line2D([], [], color=navy, marker="o", lw=0, label="増加なし"),
+           Line2D([], [], color=navy, marker="o", mfc="white", lw=0, label="増加"),
+           Line2D([], [], color=navy, marker="x", lw=0, label="電力外挿")]
+X, Y = np.meshgrid(C[1:], U)
+for j, g in enumerate(E):
+    fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    fig.subplots_adjust(left=.108, right=.977, bottom=.145, top=.852, hspace=.39, wspace=.265)
+    fig.text(.05, .954, f"G{j+1}　g＝{g:.4f}　｜　全館空調の年間負荷と空調消費電力量の差率",
+             fontsize=18, color=navy, weight="bold")
+    fig.text(.05, .915, "各行の基準は個別空調（C＝1.19、同じ g）。縦軸は全館空調の UA ／ ηAC（%）。点の判定は丸め前の値を使用。", color=navy)
+    for i, (grade, u0) in enumerate(refs.items()):
+        rows = sample(grade, j)
+        for col, field in enumerate(["Q","E"]):
+            ax = axes[i,col]
+            z = np.array([r[field+"_delta_pct"] for r in rows]).reshape(X.shape)
+            ax.contourf(X,Y,z,levels=breaks,colors=fills)
+            lev = [t for t in [-30,-20,-10,-5,5,10,20,40,60,80,100,150,200,250,300,400] if z.min()<t<z.max()]
+            if lev:
+                lines = ax.contour(X,Y,z,levels=lev,colors=navy,linewidths=.6,alpha=.65)
+                labels = ax.clabel(lines,fmt="%+d",fontsize=8,inline=False)
+                for label in labels:
+                    cx, uy = label.get_position()
+                    if not (.48 < cx < 4.55 and .22 < uy < .82) or (min(abs(cx-x) for x in C)<.18 and min(abs(uy-y) for y in U)<.025):
+                        label.set_visible(False)
+                    else:
+                        label.set_bbox(dict(fc="white",ec="none",alpha=.75,pad=.3))
+            if z.min()<0<z.max():
+                ax.contour(X,Y,z,levels=[0],colors=navy,linewidths=2.4)
+            for x,y,v,r in zip(X.flat,Y.flat,z.flat,rows):
+                if col and r["power_status"]!="valid":
+                    ax.scatter(x,y,color=navy,marker="x",s=38,clip_on=False,zorder=5)
+                else:
+                    ax.scatter(x,y,facecolor=navy if v<=0 else "white",edgecolor=navy,s=28,clip_on=False,zorder=5)
+            title = ["負荷 Q", "電力量 E"][col]
+            count = sum(r[field+"_ok"] for r in rows)
+            ax.set_title(f"等級{grade}比　{title}　｜　基準 {rows[0][field+'_ref']:,.0f} kWh/年　｜　増加なし {count}/25",
+                         fontsize=12, color=navy, pad=11, weight="bold")
+            ax.set(xticks=C[1:],xticklabels=[f"{c:.2f}" for c in C[1:]],yticks=U,
+                   yticklabels=[f"{u:.2f} / {eta_ac[u,g]:.3f}" for u in U],
+                   xlabel="全館空調の C 値 [cm²/m²]", xlim=(.30,4.74),ylim=(.20,.84))
+            ax.tick_params(labelsize=9)
+            ax.grid(color="white",alpha=.4)
+            ax.set_axisbelow(True)
+    fig.legend(handles=legend,loc="lower center",bbox_to_anchor=(.5,.008),ncol=5,frameon=False,fontsize=10)
+    save(fig,f"G{j+1}.png")
+
+# Show both deltas simultaneously; the bottom-left quadrant is the target.
+fig, axes = plt.subplots(1,2,figsize=(13,6),sharex=True,sharey=True)
+fig.subplots_adjust(left=.09,bottom=.21,top=.80,right=.98,wspace=.08)
+fig.suptitle("全館空調で年間負荷と電力量を同時に抑えられるか",fontsize=18,weight="bold",color=navy,y=.97)
+palette = ["#20609b","#008274","#8958a5","#ce691c","#a82b45"]
+for ax, grade in zip(axes,refs):
+    for j,g in enumerate(E):
+        for warn in (False,True):
+            d=[r for r in sample(grade,j) if (r["power_status"]!="valid")==warn]
+            ax.scatter([r["Q_delta_pct"] for r in d],[r["E_delta_pct"] for r in d],
+                       color=palette[j],s=34,marker="x" if warn else "o",alpha=.8,
+                       label=None if warn else f"G{j+1}")
+    ax.set_title(f"等級{grade}相当の個別空調比（UA {refs[grade]:.2f}・C 1.19）",color=navy)
+    ax.axhline(0,color=navy); ax.axvline(0,color=navy)
+    ax.set(xlim=(-55, max(r["Q_delta_pct"] for r in comparisons)+10),
+           ylim=(-55,max(r["E_delta_pct"] for r in comparisons)+12),xlabel="年間暖冷房負荷の差率 [%]")
+    ax.fill_between([-55,0],-55,0,color="#b8e7d9")
+    ax.text(-27,-27,"同時達成\n0件",ha="center",va="center",color=navy,fontsize=10)
+    ax.grid(alpha=.2)
+    best=min((r for r in comparisons if r["grade"]==grade),key=lambda r:r["E_delta_pct"])
+    ax.annotate(f"最小 ＋{best['E_delta_pct']:.1f}%",(best["Q_delta_pct"],best["E_delta_pct"]),
+                xytext=(58,-38),bbox=dict(fc="white",ec="none",pad=1.5),textcoords="offset points",arrowprops={"arrowstyle":"->"},fontsize=10)
+axes[0].set_ylabel("年間空調消費電力量の差率 [%]")
+handles=axes[0].get_legend_handles_labels()[0]
+fig.legend(handles=handles+[legend[-1]],loc="lower center",ncol=6,frameon=False)
+save(fig,"grade-tradeoff.png")
+
+fig, axes = plt.subplots(1,2,figsize=(12,4.7),layout="constrained")
+fig.suptitle("年間負荷を増やさない全館空調の条件数　｜　各セルは C 値 5 水準のうちの該当数",fontsize=15)
+for ax,grade in zip(axes,refs):
+    mat=np.array([[sum(r["Q_ok"] for r in sample(grade,j) if r["ua"]==u)
+                  for j in range(5)] for u in U[::-1]])
+    ax.imshow(mat,vmin=0,vmax=5,cmap="BuGn",aspect="auto")
+    for (i,j),v in np.ndenumerate(mat):
+        ax.text(j,i,str(v),ha="center",va="center",color="white" if v>=4 else navy,fontsize=14)
+    ax.set(title=f"等級{grade}相当の個別空調比　計 {mat.sum()} / 125",
+           xticks=range(5),xticklabels=[f"G{j+1}\n{g:.4f}" for j,g in enumerate(E)],
+           yticks=range(5),yticklabels=[f"{u:.2f}" for u in U[::-1]],ylabel="全館空調の UA [W/(m²·K)]",xlabel="ガラス水準と g")
+save(fig,"match-count.png")
 
 series = read("reference.csv")
 for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週  7月31日〜8月6日")]:
-    fig, axes = plt.subplots(4, 2, figsize=(12, 9), layout="constrained", sharex=True, sharey="col")
+    fig, axes = plt.subplots(4, 3, figsize=(16, 9), layout="constrained", sharex=True, sharey="col")
     fig.suptitle(title + f"　｜　UA 0.45、ガラス g＝{E[1]:.4f}、住宅のηAC＝{eta_ac[.45, E[1]]:.3f}%、C 0.59", fontsize=14)
     for k, room in enumerate(["LD", "寝室", "2階ホール", "洗面所"]):
-        for m, field in enumerate(["T_C", "RH_pct"]):
+        for m, field in enumerate(["T_C", "RH_pct", "x_g_per_kg"]):
             ax = axes[k, m]
             for i, case in enumerate(systems):
                 block = [r for r in series if (r["week"], r["room"], r["case"]) == (week, room, case)]
@@ -139,7 +218,7 @@ for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週
             ax.set(xticks=range(0, 169, 24), xlim=(0, 168), ylabel=room)
             ax.grid(alpha=.18)
             if not k:
-                ax.set_title(["室温 [℃]", "相対湿度 [%]"][m])
+                ax.set_title(["室温 [℃]", "相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][m])
             if k == 3:
                 ax.set_xlabel("週初日0時からの経過時間 [h]")
     axes[0, 0].legend(ncol=2, fontsize=9, loc="lower left")
@@ -265,15 +344,6 @@ axes[0].legend(ncol=3, loc="upper center", fontsize=10)
 axes[0].set_ylabel("負荷変化 [kWh/年]")
 save(fig, "solar-split.png")
 
-fig, a = panels("同じガラス水準で等負荷帯に入る組合せ　｜　③Pの負荷に対して±5%以内", 1, 5.1)
-pairs = read("matches.csv")
-counts = np.array([[sum(r["glass_id"] == g and float(r["ua_03"]) == u for r in pairs)
-                    for g in glass_ids] for u in U])
-assert counts.sum() == len(pairs)
-cells(a, counts[::-1], "d", "BuGn", 0, counts.max(), glass, ua[::-1], show_eta=True)
-a.set(ylabel="③PのUA [W/(m²·K)]", xlabel="ガラス水準と g　｜　上段は180組中の該当数、下段は③PのηAC")
-save(fig, "match-count.png")
-
 rooms = list(dict.fromkeys(r["room"] for r in weeks))
 assert len(rooms) == 13
 periods = ["最寒週", "最暑週"]
@@ -289,11 +359,12 @@ def room_values(period, metric):
 
 for w, period in enumerate(periods):
     fig, axes = panels(period + "の13室　｜　週平均値の条件間分布（各方式150条件）",
-                       height=6, sharey=True)
-    for j, (a, metric) in enumerate(zip(axes, ["T_mean", "RH_mean"])):
+                       n=3, height=6, sharey=True)
+    fig.set_size_inches(15, 6)
+    for j, (a, metric) in enumerate(zip(axes, ["T_mean", "RH_mean", "x_g_per_kg"])):
         a.set_yticks(range(13), rooms)
         a.set_ylim(12.7, -1.55)
-        a.set_xlabel(["週平均室温 [℃]", "週平均相対湿度 [%]"][j])
+        a.set_xlabel(["週平均室温 [℃]", "週平均相対湿度 [%]", "週平均重量絶対湿度 [g/kg(DA)]"][j])
         a.grid(axis="x", alpha=.24)
         for i, z in enumerate(room_values(period, metric)):
             low, med, high = np.percentile(z, [10, 50, 90], axis=1)
@@ -336,7 +407,7 @@ for j, (a, field) in enumerate(zip(axes, ["RH_mean", "x_g_per_kg"])):
         x = room_values("最暑週", "T_mean")[i, rooms.index("寝室")]
         y = room_values("最暑週", field)[i, rooms.index("寝室")]
         a.scatter(x, y, color=colors[i], alpha=.65, s=23, label=names[i])
-    a.set(xlabel="週平均室温 [℃]", ylabel=["相対湿度 [%]", "絶対湿度 [g/kg(DA)]"][j])
+    a.set(xlabel="週平均室温 [℃]", ylabel=["相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][j])
 axes[0].legend(loc="best", fontsize=10)
 save(fig, "moisture.png")
 
@@ -365,6 +436,7 @@ save(fig, "checks.png")
 
 
 def plot_layers():
+    mpl.rcParams["font.size"] = 11
     from matplotlib.patches import Patch
 
     rows = read("layers.csv")
@@ -398,3 +470,24 @@ def plot_layers():
 
 
 plot_layers()
+
+# Comparison used in Table 6-2, at G2 in both seasons.
+comparison_ids = ["03P_g4_eta10_x2", "03P_g5_eta10_x2", "05P_extra_eta10_x0.5"]
+climate = {(r["case_id"], r["period"], r["room"]): r for r in weeks}
+fig, axes = plt.subplots(2, 3, figsize=(15, 10), sharey=True, layout="constrained")
+fig.suptitle("G2　個別空調の2基準と全館空調の最小電力量条件　｜　13室の週平均", fontsize=16)
+for w, period in enumerate(periods):
+    for j, metric in enumerate(["T_mean", "RH_mean", "x_g_per_kg"]):
+        ax = axes[w, j]
+        for i, cid in enumerate(comparison_ids):
+            values = [float(climate[cid, period, room][metric]) for room in rooms]
+            ax.scatter(values, np.arange(13)+(i-1)*.22, marker=["o","s","D"][i],
+                       color=["#185c91","#00927d","#c54a20"][i], s=32,
+                       label=["③P 等級4", "③P 等級5", "⑤P UA 0.20"][i])
+        ax.set(yticks=range(13), yticklabels=rooms, ylim=(12.6,-1.7),
+               title=period+"　"+["室温 [℃]", "相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][j])
+        ax.grid(color="#dce5e9", lw=.7)
+        ax.set_axisbelow(True)
+        ax.legend(ncol=3, loc="upper center", frameon=False, fontsize=9,
+                  handletextpad=.1, columnspacing=.7)
+save(fig, "grade-climate.png")
