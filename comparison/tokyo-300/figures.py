@@ -206,10 +206,10 @@ save(fig,"match-count.png")
 
 series = read("reference.csv")
 for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週  7月31日〜8月6日")]:
-    fig, axes = plt.subplots(4, 2, figsize=(12, 9), layout="constrained", sharex=True, sharey="col")
+    fig, axes = plt.subplots(4, 3, figsize=(16, 9), layout="constrained", sharex=True, sharey="col")
     fig.suptitle(title + f"　｜　UA 0.45、ガラス g＝{E[1]:.4f}、住宅のηAC＝{eta_ac[.45, E[1]]:.3f}%、C 0.59", fontsize=14)
     for k, room in enumerate(["LD", "寝室", "2階ホール", "洗面所"]):
-        for m, field in enumerate(["T_C", "RH_pct"]):
+        for m, field in enumerate(["T_C", "RH_pct", "x_g_per_kg"]):
             ax = axes[k, m]
             for i, case in enumerate(systems):
                 block = [r for r in series if (r["week"], r["room"], r["case"]) == (week, room, case)]
@@ -218,7 +218,7 @@ for week, title in [("cold", "最寒週  1月14日〜20日"), ("hot", "最暑週
             ax.set(xticks=range(0, 169, 24), xlim=(0, 168), ylabel=room)
             ax.grid(alpha=.18)
             if not k:
-                ax.set_title(["室温 [℃]", "相対湿度 [%]"][m])
+                ax.set_title(["室温 [℃]", "相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][m])
             if k == 3:
                 ax.set_xlabel("週初日0時からの経過時間 [h]")
     axes[0, 0].legend(ncol=2, fontsize=9, loc="lower left")
@@ -359,11 +359,12 @@ def room_values(period, metric):
 
 for w, period in enumerate(periods):
     fig, axes = panels(period + "の13室　｜　週平均値の条件間分布（各方式150条件）",
-                       height=6, sharey=True)
-    for j, (a, metric) in enumerate(zip(axes, ["T_mean", "RH_mean"])):
+                       n=3, height=6, sharey=True)
+    fig.set_size_inches(15, 6)
+    for j, (a, metric) in enumerate(zip(axes, ["T_mean", "RH_mean", "x_g_per_kg"])):
         a.set_yticks(range(13), rooms)
         a.set_ylim(12.7, -1.55)
-        a.set_xlabel(["週平均室温 [℃]", "週平均相対湿度 [%]"][j])
+        a.set_xlabel(["週平均室温 [℃]", "週平均相対湿度 [%]", "週平均重量絶対湿度 [g/kg(DA)]"][j])
         a.grid(axis="x", alpha=.24)
         for i, z in enumerate(room_values(period, metric)):
             low, med, high = np.percentile(z, [10, 50, 90], axis=1)
@@ -406,7 +407,7 @@ for j, (a, field) in enumerate(zip(axes, ["RH_mean", "x_g_per_kg"])):
         x = room_values("最暑週", "T_mean")[i, rooms.index("寝室")]
         y = room_values("最暑週", field)[i, rooms.index("寝室")]
         a.scatter(x, y, color=colors[i], alpha=.65, s=23, label=names[i])
-    a.set(xlabel="週平均室温 [℃]", ylabel=["相対湿度 [%]", "絶対湿度 [g/kg(DA)]"][j])
+    a.set(xlabel="週平均室温 [℃]", ylabel=["相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][j])
 axes[0].legend(loc="best", fontsize=10)
 save(fig, "moisture.png")
 
@@ -469,3 +470,24 @@ def plot_layers():
 
 
 plot_layers()
+
+# Comparison used in Table 6-2, at G2 in both seasons.
+comparison_ids = ["03P_g4_eta10_x2", "03P_g5_eta10_x2", "05P_extra_eta10_x0.5"]
+climate = {(r["case_id"], r["period"], r["room"]): r for r in weeks}
+fig, axes = plt.subplots(2, 3, figsize=(15, 10), sharey=True, layout="constrained")
+fig.suptitle("G2　個別空調の2基準と全館空調の最小電力量条件　｜　13室の週平均", fontsize=16)
+for w, period in enumerate(periods):
+    for j, metric in enumerate(["T_mean", "RH_mean", "x_g_per_kg"]):
+        ax = axes[w, j]
+        for i, cid in enumerate(comparison_ids):
+            values = [float(climate[cid, period, room][metric]) for room in rooms]
+            ax.scatter(values, np.arange(13)+(i-1)*.22, marker=["o","s","D"][i],
+                       color=["#185c91","#00927d","#c54a20"][i], s=32,
+                       label=["③P 等級4", "③P 等級5", "⑤P UA 0.20"][i])
+        ax.set(yticks=range(13), yticklabels=rooms, ylim=(12.6,-1.7),
+               title=period+"　"+["室温 [℃]", "相対湿度 [%]", "重量絶対湿度 [g/kg(DA)]"][j])
+        ax.grid(color="#dce5e9", lw=.7)
+        ax.set_axisbelow(True)
+        ax.legend(ncol=3, loc="upper center", frameon=False, fontsize=9,
+                  handletextpad=.1, columnspacing=.7)
+save(fig, "grade-climate.png")

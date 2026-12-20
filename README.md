@@ -8,7 +8,7 @@
 
 **[研究報告を読む｜東京・300条件](comparison/tokyo-300/README.md)**　·　[年間集計](comparison/tokyo-300/annual.csv)　·　[最寒週・最暑週の室別集計](comparison/tokyo-300/weeks.csv)
 
-## 全25図から選ぶ
+## 全26図から選ぶ
 
 [外壁・天井の断面図](comparison/tokyo-300/README.md#layers)　｜　[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[負荷・電力量の帯付き等高線](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
 
@@ -60,7 +60,7 @@ UA 0.59、0.24、0.20では年間計算の天井断熱厚が外皮評価用の�
 |[G4](comparison/tokyo-300/G4.png)|0.4867|1.791|1.805|1.941|2.073|2.209|
 |[G5](comparison/tokyo-300/G5.png)|0.6813|2.437|2.451|2.587|2.719|2.853|
 
-**室温と相対湿度**　[最寒週](comparison/tokyo-300/cold.png)　[最暑週](comparison/tokyo-300/hot.png)
+**室温・相対湿度・重量絶対湿度**　[等級4・5と全館空調の13室比較](comparison/tokyo-300/grade-climate.png)　[最寒週](comparison/tokyo-300/cold.png)　[最暑週](comparison/tokyo-300/hot.png)
 
 ## 旧研究と関連資料
 
