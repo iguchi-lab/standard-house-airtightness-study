@@ -1,18 +1,22 @@
-# 全館空調に必要な外皮性能の提案 ― 東京の標準住宅における断熱・気密・日射熱取得の検討
+# 全館空調で年間負荷と消費電力量を増やさないための外皮性能 ― 東京・等級4と等級5の個別空調との比較
 
-東京の標準住宅で、全館空調の年間暖冷房負荷を個別空調と同程度に抑えるための外皮性能を検討した。空調・換気方式、断熱、気密、ガラスの日射取得を組み合わせた300条件のうち、同一外皮の150組すべてで全館空調の負荷が大きかった。
+東京の標準住宅で、個別空調（③P）から全館空調（⑤P）へ変更するとき、断熱・気密・日射取得の調整で年間暖冷房負荷と年間空調消費電力量をともに増やさずに済むかを調べた。等級4相当（UA 0.84）と等級5相当（UA 0.59）の個別空調を基準とし、両方のC値を1.19 cm²/m²に固定した。比較する2棟のガラス面の日射熱取得率 g はそろえた。
 
-個別空調の基準をUA 0.45、C 0.59とし、ガラス水準ごとに比較した。全館空調では **UA 0.24、C 0.59、g 0.1217（ηAC評価値0.594%）** で年間負荷が3,393 kWhとなり、基準の3,397 kWhに最も近かった。G1の仕様例は[日射取得型ダブルLow-E三層複層ガラスと外付けブラインド](comparison/tokyo-300/README.md#blinds)で、遮蔽時の資料値は0.12である。年間計算ではgを固定した。最寒週の寝室で18℃を下回る時間は168時間から9時間に減ったが、年間空調消費電力量は約2.2倍となった。[第7節](comparison/tokyo-300/README.md#proposal)で負荷目標を満たす5案と適用上の制約を示す。
+**年間負荷が基準以下となった全館空調の条件は、等級4比で125件中33件、等級5比で12件だった。年間空調消費電力量も基準以下となった条件は両基準とも0件だった。** 最も電力量が少ない全館空調（UA 0.20、C 0.30、G2）でも、個別空調に比べて年間負荷は33.6%と13.5%減り、電力量は17.2%と50.7%増えた。以下では、負荷を抑えられる外皮仕様と、電力量を抑えるために設備側で必要な改善量を分けて示す。
 
-[窓・ガラスの構成例と計算仕様](comparison/tokyo-300/README.md#windows) ｜ [外皮性能の候補一覧](comparison/tokyo-300/README.md#proposal)
+[帯付き等高線図・2基準の比較表](comparison/tokyo-300/README.md#equal) ｜ [負荷と電力量の判定一覧](comparison/tokyo-300/proposal.csv) ｜ [窓・ガラスの構成例と計算仕様](comparison/tokyo-300/README.md#windows) ｜ [外皮性能の提案と設備の課題](comparison/tokyo-300/README.md#proposal)
 
 **[研究報告を読む｜東京・300条件](comparison/tokyo-300/README.md)**　·　[年間集計](comparison/tokyo-300/annual.csv)　·　[最寒週・最暑週の室別集計](comparison/tokyo-300/weeks.csv)
 
-## 全24図から選ぶ
+## 全25図から選ぶ
 
-[外壁・天井の断面図](comparison/tokyo-300/README.md#layers)　｜　[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[等負荷帯](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
+[外壁・天井の断面図](comparison/tokyo-300/README.md#layers)　｜　[暖房と冷房の内訳](comparison/tokyo-300/README.md#energy)　｜　[気密化の効果](comparison/tokyo-300/README.md#leakage)　｜　[日射取得と断熱](comparison/tokyo-300/README.md#sun)　｜　[負荷・電力量の帯付き等高線](comparison/tokyo-300/README.md#equal)　｜　[13室の温湿度](comparison/tokyo-300/README.md#rooms)　｜　[計算の検証](comparison/tokyo-300/README.md#checks)
 
-![UA値別の年間暖房負荷と冷房負荷の内訳](comparison/tokyo-300/load-split.png)
+![等級4・5に対する負荷と電力量の増減](comparison/tokyo-300/grade-tradeoff.png)
+
+**G2の帯付き等高線図**　上段は等級4比、下段は等級5比。左は負荷、右は電力量。黄色は±5%、太線は増減ゼロ。電力量は全点で増加した。
+
+![G2の帯付き等高線図](comparison/tokyo-300/G2.png)
 
 ## 計算条件一覧
 
